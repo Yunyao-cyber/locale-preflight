@@ -14,6 +14,9 @@ The MVP runs entirely in the browser. Locale files are never uploaded.
 
 [Open the instant demo](https://yunyao-cyber.github.io/locale-preflight/?demo=1#checker)
 
+Want pull-request checks?
+[Request CI beta](https://github.com/Yunyao-cyber/locale-preflight/issues/new?template=ci_interest.yml).
+
 ## Features
 
 - Flat and nested JSON support

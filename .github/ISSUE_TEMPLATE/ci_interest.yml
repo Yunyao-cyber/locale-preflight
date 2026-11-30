@@ -1,0 +1,55 @@
+name: CI beta interest
+description: Share your localization workflow and request early access to pull-request checks.
+title: "[CI beta]: "
+labels:
+  - enhancement
+body:
+  - type: input
+    id: team_size
+    attributes:
+      label: Team size
+      placeholder: "Example: 4 developers, 2 product managers"
+    validations:
+      required: true
+  - type: input
+    id: languages
+    attributes:
+      label: Languages and file formats
+      description: Include the target languages and whether the files are JSON, YAML, ARB, XML, or another format.
+      placeholder: "Example: en, de, ja; JSON and Flutter ARB"
+    validations:
+      required: true
+  - type: dropdown
+    id: release_frequency
+    attributes:
+      label: Release frequency
+      options:
+        - Multiple times a week
+        - Weekly
+        - Every 2–4 weeks
+        - Less often
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Current localization workflow
+      description: Describe the tools, manual checks, and biggest failure mode.
+  - type: dropdown
+    id: price
+    attributes:
+      label: What monthly price would make sense if the workflow saved time?
+      options:
+        - Free only
+        - Under $10/month
+        - $10–$25/month
+        - $25–$50/month
+        - More than $50/month
+        - Not sure yet
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Permission
+      options:
+        - label: I understand this is a public request and should not contain private source code or customer data.
+          required: true
