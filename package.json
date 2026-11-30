@@ -1,0 +1,11 @@
+{
+  "name": "l10n-guard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first localization QA for JSON locale files.",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

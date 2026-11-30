@@ -1,0 +1,370 @@
+const PLACEHOLDER_PATTERNS = [
+  {
+    label: "double-brace",
+    pattern: /\{\{\s*([#/]?[A-Za-z0-9_.-]+)\s*\}\}/g,
+    token: (match) => `{{${match[1]}}}`
+  },
+  {
+    label: "brace",
+    pattern: /(?<!\{)\{\s*([A-Za-z0-9_.-]+)\s*\}(?!\})/g,
+    token: (match) => `{${match[1]}}`
+  },
+  {
+    label: "printf-positional",
+    pattern: /%(\d+\$)?[sdf]/g,
+    token: (match) => `%${match[1] || ""}${match[0].slice(-1)}`
+  },
+  {
+    label: "printf-named",
+    pattern: /%\(([^)]+)\)[sdf]/g,
+    token: (match) => `%(${match[1]})${match[0].slice(-1)}`
+  }
+];
+
+const ISSUE_WEIGHTS = {
+  missing_key: 5,
+  placeholder_mismatch: 5,
+  empty_value: 3,
+  extra_key: 1,
+  identical_value: 1,
+  long_value: 1
+};
+
+const ISSUE_CAPS = {
+  missing_key: 50,
+  placeholder_mismatch: 40,
+  empty_value: 20,
+  extra_key: 10,
+  identical_value: 10,
+  long_value: 10
+};
+
+export function flattenObject(input, prefix = "", output = {}) {
+  if (input === null || typeof input !== "object") {
+    if (prefix) output[prefix] = input;
+    return output;
+  }
+
+  if (Array.isArray(input)) {
+    input.forEach((value, index) => {
+      const key = `${prefix}[${index}]`;
+      if (value !== null && typeof value === "object") {
+        flattenObject(value, key, output);
+      } else {
+        output[key] = value;
+      }
+    });
+    return output;
+  }
+
+  for (const [key, value] of Object.entries(input)) {
+    const nextKey = prefix ? `${prefix}.${key}` : key;
+    if (value !== null && typeof value === "object") {
+      flattenObject(value, nextKey, output);
+    } else {
+      output[nextKey] = value;
+    }
+  }
+  return output;
+}
+
+export function parseLocale(text, fallbackName = "locale") {
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch (error) {
+    throw new Error(`${fallbackName}: ${error.message}`);
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error(`${fallbackName}: the root value must be a JSON object`);
+  }
+  return flattenObject(parsed);
+}
+
+export function extractPlaceholders(value) {
+  const source = String(value ?? "");
+  const placeholders = new Set();
+
+  for (const { pattern, token } of PLACEHOLDER_PATTERNS) {
+    for (const match of source.matchAll(pattern)) {
+      placeholders.add(token(match));
+    }
+  }
+
+  return [...placeholders].sort();
+}
+
+function sameSet(left, right) {
+  return left.length === right.length && left.every((value, index) => value === right[index]);
+}
+
+function looksUntranslated(sourceValue, targetValue) {
+  const source = String(sourceValue).trim();
+  const target = String(targetValue).trim();
+  if (!source || source !== target) return false;
+  return /[A-Za-z\u4e00-\u9fff]/.test(source) && source.replace(/[^\p{L}\p{N}]/gu, "").length >= 2;
+}
+
+function suspiciousLength(sourceValue, targetValue) {
+  const source = String(sourceValue).trim();
+  const target = String(targetValue).trim();
+  if (source.length < 8 || target.length === 0) return false;
+  return target.length > Math.max(source.length * 1.8, source.length + 12);
+}
+
+function severityFor(type) {
+  return ["missing_key", "placeholder_mismatch", "empty_value"].includes(type)
+    ? "error"
+    : "warning";
+}
+
+function issueTitle(type) {
+  return {
+    missing_key: "Missing translation",
+    extra_key: "Extra translation",
+    empty_value: "Empty translation",
+    placeholder_mismatch: "Placeholder mismatch",
+    identical_value: "Value appears untranslated",
+    long_value: "Translation may be too long"
+  }[type];
+}
+
+function issueDetail(issue) {
+  const { type, source, target } = issue;
+  if (type === "missing_key") return "The key exists in the source locale but not in the target locale.";
+  if (type === "extra_key") return "The key exists in the target locale but not in the source locale.";
+  if (type === "empty_value") return "The target value is empty.";
+  if (type === "placeholder_mismatch") {
+    const left = issue.sourcePlaceholders?.join(", ") || "none";
+    const right = issue.targetPlaceholders?.join(", ") || "none";
+    return `Source uses ${left}; target uses ${right}.`;
+  }
+  if (type === "identical_value") return `Source and target are both “${source}”.`;
+  if (type === "long_value") {
+    return `Target has ${target.length} characters versus ${source.length} in the source.`;
+  }
+  return "";
+}
+
+export function analyzeLocales(sourceInput, targetInput) {
+  const source =
+    typeof sourceInput === "string"
+      ? parseLocale(sourceInput, "source")
+      : flattenObject(sourceInput);
+  const target =
+    typeof targetInput === "string"
+      ? parseLocale(targetInput, "target")
+      : flattenObject(targetInput);
+  const issues = [];
+  const sourceKeys = Object.keys(source);
+  const targetKeys = Object.keys(target);
+  const targetSet = new Set(targetKeys);
+  const sourceSet = new Set(sourceKeys);
+
+  for (const key of sourceKeys) {
+    if (!targetSet.has(key)) {
+      issues.push({
+        type: "missing_key",
+        severity: severityFor("missing_key"),
+        key,
+        title: issueTitle("missing_key"),
+        source: String(source[key] ?? ""),
+        target: ""
+      });
+      continue;
+    }
+
+    const sourceValue = String(source[key] ?? "");
+    const targetValue = String(target[key] ?? "");
+    if (!targetValue.trim()) {
+      issues.push({
+        type: "empty_value",
+        severity: severityFor("empty_value"),
+        key,
+        title: issueTitle("empty_value"),
+        source: sourceValue,
+        target: targetValue
+      });
+      continue;
+    }
+
+    const sourcePlaceholders = extractPlaceholders(sourceValue);
+    const targetPlaceholders = extractPlaceholders(targetValue);
+    if (!sameSet(sourcePlaceholders, targetPlaceholders)) {
+      issues.push({
+        type: "placeholder_mismatch",
+        severity: severityFor("placeholder_mismatch"),
+        key,
+        title: issueTitle("placeholder_mismatch"),
+        source: sourceValue,
+        target: targetValue,
+        sourcePlaceholders,
+        targetPlaceholders
+      });
+    }
+
+    if (looksUntranslated(sourceValue, targetValue)) {
+      issues.push({
+        type: "identical_value",
+        severity: severityFor("identical_value"),
+        key,
+        title: issueTitle("identical_value"),
+        source: sourceValue,
+        target: targetValue
+      });
+    }
+
+    if (suspiciousLength(sourceValue, targetValue)) {
+      issues.push({
+        type: "long_value",
+        severity: severityFor("long_value"),
+        key,
+        title: issueTitle("long_value"),
+        source: sourceValue,
+        target: targetValue
+      });
+    }
+  }
+
+  for (const key of targetKeys) {
+    if (!sourceSet.has(key)) {
+      issues.push({
+        type: "extra_key",
+        severity: severityFor("extra_key"),
+        key,
+        title: issueTitle("extra_key"),
+        source: "",
+        target: String(target[key] ?? "")
+      });
+    }
+  }
+
+  const counts = {
+    missing: 0,
+    placeholders: 0,
+    empty: 0,
+    other: 0
+  };
+  let score = 100;
+  const deductions = {};
+
+  for (const issue of issues) {
+    if (issue.type === "missing_key") counts.missing += 1;
+    else if (issue.type === "placeholder_mismatch") counts.placeholders += 1;
+    else if (issue.type === "empty_value") counts.empty += 1;
+    else counts.other += 1;
+
+    deductions[issue.type] = (deductions[issue.type] || 0) + ISSUE_WEIGHTS[issue.type];
+  }
+
+  for (const [type, amount] of Object.entries(deductions)) {
+    score -= Math.min(amount, ISSUE_CAPS[type]);
+  }
+  score = Math.max(0, Math.min(100, score));
+
+  return {
+    score,
+    grade:
+      score >= 90
+        ? "Ready to ship"
+        : score >= 75
+          ? "Review recommended"
+          : score >= 50
+            ? "Needs attention"
+            : "High release risk",
+    scoreMessage:
+      issues.length === 0
+        ? "No supported localization issues were found. Run a final visual QA before release."
+        : `${issues.length} issue${issues.length === 1 ? "" : "s"} found. Review errors before release.`,
+    counts,
+    issues: issues.map((issue) => ({
+      ...issue,
+      detail: issueDetail(issue)
+    })),
+    summary: {
+      sourceKeys: sourceKeys.length,
+      targetKeys: targetKeys.length,
+      coverage:
+        sourceKeys.length === 0
+          ? 100
+          : Math.round(((sourceKeys.length - counts.missing) / sourceKeys.length) * 1000) / 10
+    }
+  };
+}
+
+export function buildMarkdownReport({ sourceName, targetName, result, generatedAt }) {
+  const lines = [
+    "# L10n Guard report",
+    "",
+    `Source: \`${sourceName}\``,
+    `Target: \`${targetName}\``,
+    `Generated: ${generatedAt}`,
+    "",
+    `## Score: ${result.score}/100 — ${result.grade}`,
+    "",
+    `- Missing keys: ${result.counts.missing}`,
+    `- Placeholder mismatches: ${result.counts.placeholders}`,
+    `- Empty translations: ${result.counts.empty}`,
+    `- Other warnings: ${result.counts.other}`,
+    `- Key coverage: ${result.summary.coverage}%`,
+    "",
+    "## Issues",
+    ""
+  ];
+
+  if (result.issues.length === 0) {
+    lines.push("No supported issues found.");
+  } else {
+    result.issues.forEach((issue, index) => {
+      lines.push(
+        `${index + 1}. **${issue.severity.toUpperCase()} · ${issue.title}**`,
+        `   - Key: \`${issue.key}\``,
+        `   - ${issue.detail}`
+      );
+    });
+  }
+
+  lines.push(
+    "",
+    "> Generated locally by L10n Guard. No locale files were uploaded."
+  );
+  return lines.join("\n");
+}
+
+export const SAMPLE_LOCALES = {
+  source: {
+    app: {
+      title: "Welcome to Acme",
+      save: "Save changes",
+      greeting: "Hello, {name}",
+      itemCount: "You have {count} items",
+      search: "Search",
+      copied: "Copied",
+      empty: "No results",
+      description:
+        "Your workspace is where your team plans, writes, reviews, and ships great work together.",
+      openDocs: "Open documentation"
+    },
+    nav: {
+      settings: "Settings",
+      billing: "Billing"
+    }
+  },
+  target: {
+    app: {
+      title: "欢迎使用 Acme",
+      save: "保存修改",
+      greeting: "你好，{user}",
+      itemCount: "你有 {count} 个项目",
+      search: "Search",
+      copied: "Copied",
+      empty: "",
+      description: "工作空间",
+      openDocs: "Consultez le centre d’aide complet avant de continuer"
+    },
+    nav: {
+      billing: "账单",
+      extra: "额外项目"
+    }
+  }
+};

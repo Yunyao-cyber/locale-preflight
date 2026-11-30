@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Catch missing keys, broken placeholders, empty translations, and UI-length risks before your next release. Files stay in your browser."
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0f0c" />
+    <title>L10n Guard — Catch broken translations before they ship</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="site-noise" aria-hidden="true"></div>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="L10n Guard home">
+        <span class="brand-mark" aria-hidden="true">LG</span>
+        <span>L10n Guard</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#checker">Checker</a>
+        <a href="#checks">Checks</a>
+        <a href="https://github.com/Yunyao-cyber/l10n-guard" target="_blank" rel="noreferrer">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="status-badge">
+            <span class="status-light" aria-hidden="true"></span>
+            Local-first · No file uploads
+          </div>
+          <p class="kicker">LOCALIZATION QA FOR DEVELOPERS</p>
+          <h1>Catch broken translations <em>before</em> they ship.</h1>
+          <p class="hero-description">
+            Compare two JSON locale files in your browser. Find missing keys,
+            broken placeholders, empty translations, and interface-length risks
+            in seconds.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#checker">Run a free check</a>
+            <button class="button button-secondary" id="heroSampleButton" type="button">
+              See sample report
+            </button>
+          </div>
+          <div class="trust-line">
+            <span>No signup</span>
+            <span>No server</span>
+            <span>Open source</span>
+          </div>
+        </div>
+
+        <div class="terminal-card" aria-label="Example diagnostics">
+          <div class="terminal-top">
+            <span class="terminal-dots"><i></i><i></i><i></i></span>
+            <span>l10n-guard / release-42</span>
+            <span class="terminal-score">86</span>
+          </div>
+          <div class="terminal-body">
+            <p><span class="prompt">$</span> check en.json → fr.json</p>
+            <p class="terminal-muted">Scanning 248 interface strings…</p>
+            <div class="terminal-rule"></div>
+            <p><span class="tag tag-error">ERROR</span> app.greeting</p>
+            <p class="terminal-detail">Placeholder mismatch: <code>{name}</code> → <code>{user}</code></p>
+            <p><span class="tag tag-warn">WARN</span> billing.emptyState</p>
+            <p class="terminal-detail">Translation is empty.</p>
+            <p><span class="tag tag-warn">WARN</span> nav.settings</p>
+            <p class="terminal-detail">Key exists in source but not target.</p>
+            <div class="terminal-rule"></div>
+            <p class="terminal-summary">3 issues found · report ready</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="checker-section" id="checker">
+        <div class="section-heading">
+          <div>
+            <p class="kicker">QUICK CHECK</p>
+            <h2>See what your next release is hiding.</h2>
+          </div>
+          <p>
+            Drop JSON files below or paste them. Everything runs locally in this
+            tab.
+          </p>
+        </div>
+
+        <div class="workspace">
+          <div class="input-grid">
+            <article class="file-panel" data-drop-target="source">
+              <div class="file-panel-head">
+                <div>
+                  <span class="file-label">SOURCE LOCALE</span>
+                  <h3 id="sourcePanelTitle">en.json</h3>
+                </div>
+                <label class="file-button">
+                  Choose file
+                  <input id="sourceFile" type="file" accept=".json,application/json" />
+                </label>
+              </div>
+              <textarea
+                id="sourceInput"
+                spellcheck="false"
+                aria-label="Source locale JSON"
+                placeholder='Paste source JSON here…&#10;&#10;{"app":{"title":"Welcome"}}'
+              ></textarea>
+              <div class="file-meta">
+                <span id="sourceMeta">No file loaded</span>
+                <span>JSON</span>
+              </div>
+            </article>
+
+            <article class="file-panel" data-drop-target="target">
+              <div class="file-panel-head">
+                <div>
+                  <span class="file-label">TARGET LOCALE</span>
+                  <h3 id="targetPanelTitle">fr.json</h3>
+                </div>
+                <label class="file-button">
+                  Choose file
+                  <input id="targetFile" type="file" accept=".json,application/json" />
+                </label>
+              </div>
+              <textarea
+                id="targetInput"
+                spellcheck="false"
+                aria-label="Target locale JSON"
+                placeholder='Paste translated JSON here…&#10;&#10;{"app":{"title":"Bienvenue"}}'
+              ></textarea>
+              <div class="file-meta">
+                <span id="targetMeta">No file loaded</span>
+                <span>JSON</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="action-bar">
+            <div class="action-copy">
+              <strong>Nothing leaves this page.</strong>
+              <span>Files are parsed with JavaScript inside your browser.</span>
+            </div>
+            <div class="action-buttons">
+              <button class="button button-ghost" id="clearButton" type="button">
+                Clear
+              </button>
+              <button class="button button-secondary" id="sampleButton" type="button">
+                Load sample
+              </button>
+              <button class="button button-primary" id="runButton" type="button">
+                Run check
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="error-banner" id="errorBanner" role="alert" hidden></div>
+        </div>
+
+        <section class="results" id="results" aria-live="polite" hidden>
+          <div class="results-head">
+            <div>
+              <p class="kicker">RELEASE READINESS</p>
+              <h2 id="resultTitle">Check complete</h2>
+            </div>
+            <div class="result-actions">
+              <button class="button button-secondary" id="copyReportButton" type="button">
+                Copy Markdown
+              </button>
+              <button class="button button-ghost" id="downloadButton" type="button">
+                Download JSON
+              </button>
+            </div>
+          </div>
+
+          <div class="result-overview">
+            <div class="score-card">
+              <div class="score-ring" id="scoreRing">
+                <span id="scoreValue">0</span>
+                <small>/ 100</small>
+              </div>
+              <div>
+                <span class="score-label" id="scoreLabel">Run a check</span>
+                <p id="scoreMessage">Your localization report will appear here.</p>
+              </div>
+            </div>
+            <div class="metric-grid">
+              <article><span>Missing</span><strong id="missingCount">0</strong></article>
+              <article><span>Placeholders</span><strong id="placeholderCount">0</strong></article>
+              <article><span>Empty</span><strong id="emptyCount">0</strong></article>
+              <article><span>Other</span><strong id="otherCount">0</strong></article>
+            </div>
+          </div>
+
+          <div class="issues-panel">
+            <div class="issues-toolbar">
+              <div>
+                <h3>Issues</h3>
+                <span id="issueSummary">0 issues</span>
+              </div>
+              <div class="filter-group" id="filterGroup" aria-label="Filter issues">
+                <button class="filter-button active" type="button" data-filter="all">All</button>
+                <button class="filter-button" type="button" data-filter="error">Errors</button>
+                <button class="filter-button" type="button" data-filter="warning">Warnings</button>
+              </div>
+            </div>
+            <div class="issue-list" id="issueList"></div>
+          </div>
+        </section>
+      </section>
+
+      <section class="checks-section" id="checks">
+        <div class="section-heading compact">
+          <div>
+            <p class="kicker">BUILT FOR RELEASE DAY</p>
+            <h2>Six checks. No translation guesswork.</h2>
+          </div>
+        </div>
+        <div class="check-grid">
+          <article>
+            <span class="check-number">01</span>
+            <h3>Missing keys</h3>
+            <p>Find every source string that never reached the target locale.</p>
+          </article>
+          <article>
+            <span class="check-number">02</span>
+            <h3>Placeholder drift</h3>
+            <p>Catch <code>{name}</code>, <code>%s</code>, and printf-style mismatches before interpolation fails.</p>
+          </article>
+          <article>
+            <span class="check-number">03</span>
+            <h3>Empty values</h3>
+            <p>Surface blank translations that silently fall back in production.</p>
+          </article>
+          <article>
+            <span class="check-number">04</span>
+            <h3>Extra keys</h3>
+            <p>Remove obsolete strings that no longer exist in the source locale.</p>
+          </article>
+          <article>
+            <span class="check-number">05</span>
+            <h3>Untranslated values</h3>
+            <p>Flag target values that are identical to the source text.</p>
+          </article>
+          <article>
+            <span class="check-number">06</span>
+            <h3>Length risk</h3>
+            <p>Spot unusually long translations before they break a button or tooltip.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="privacy-section">
+        <div>
+          <p class="kicker">PRIVATE BY DEFAULT</p>
+          <h2>Your translation files don’t need a round trip to our server.</h2>
+        </div>
+        <p>
+          L10n Guard is a static browser tool. The files you load are processed in
+          this tab. There is no account, upload endpoint, or database behind the
+          checker.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">LG</span>
+        <span>L10n Guard</span>
+      </div>
+      <p>Built for teams who ship in more than one language.</p>
+      <div>
+        <a href="https://github.com/Yunyao-cyber/l10n-guard/issues" target="_blank" rel="noreferrer">Feedback</a>
+        <a href="https://github.com/Yunyao-cyber/l10n-guard" target="_blank" rel="noreferrer">Source</a>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>
