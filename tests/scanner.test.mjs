@@ -7,6 +7,7 @@ import {
   extractPlaceholders,
   extractMarkup,
   flattenObject,
+  hasBalancedMarkup,
   parseLocale
 } from "../scanner.js";
 
@@ -190,9 +191,30 @@ test("detects missing and changed HTML markup", () => {
     { help: "Read <strong>{{title}}</strong>" },
     { help: "Lire {{title}}" }
   );
-  assert.equal(result.counts.placeholders, 1);
+  assert.equal(result.counts.placeholders, 0);
+  assert.equal(result.counts.other, 1);
   assert.equal(result.issues[0].type, "tag_mismatch");
+  assert.equal(result.issues[0].severity, "warning");
   assert.notEqual(result.grade, "Ready to ship");
+});
+
+test("treats balanced emphasis changes as warnings and broken markup as errors", () => {
+  assert.equal(hasBalancedMarkup("<p>Read <strong>{{title}}</strong><br /></p>"), true);
+  assert.equal(hasBalancedMarkup("<p>Read <strong>{{title}}</p>"), false);
+
+  const balanced = analyzeLocales(
+    { help: "Read <strong>{{title}}</strong>" },
+    { help: "Lire {{title}}" }
+  );
+  assert.equal(balanced.issues[0].severity, "warning");
+
+  const broken = analyzeLocales(
+    { help: "Read <strong>{{title}}</strong>" },
+    { help: "Lire <strong>{{title}}" }
+  );
+  assert.equal(broken.issues[0].type, "tag_mismatch");
+  assert.equal(broken.issues[0].severity, "error");
+  assert.match(broken.issues[0].detail, /unmatched HTML markup/);
 });
 
 test("markdown report includes privacy statement and issue keys", () => {

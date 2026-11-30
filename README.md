@@ -22,7 +22,8 @@ Want pull-request checks?
 - Flat and nested JSON support
 - Missing and extra key detection
 - Brace, double-brace, printf, positional, and named placeholder checks
-- HTML tag and rich-text markup consistency checks
+- HTML tag and rich-text markup checks; structural breakage is an error and
+  balanced emphasis changes are warnings
 - Locale-aware plural category checks using `Intl.PluralRules`
 - Missing fallback plural forms are errors; other absent categories are warnings
 - Locale detection from either filenames or parent locale directories
@@ -78,7 +79,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Yunyao-cyber/locale-preflight@v0.4.4
+      - uses: Yunyao-cyber/locale-preflight@v0.4.5
         with:
           source: locales/en.json
           target: locales/fr.json,locales/de.json,locales/ja.json
@@ -95,7 +96,7 @@ node cli.mjs --source locales/en.json --target locales/fr.json,locales/de.json
 ```
 
 Use `--fail-on-warnings false` to fail only on missing keys, placeholder
-mismatches, and empty translations.
+mismatches, empty translations, and malformed HTML markup.
 
 ## Run locally
 

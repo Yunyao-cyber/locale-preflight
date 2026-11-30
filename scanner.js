@@ -25,7 +25,7 @@ const ISSUE_WEIGHTS = {
   missing_key: 10,
   missing_plural: 2,
   placeholder_mismatch: 10,
-  tag_mismatch: 8,
+  tag_mismatch: 12,
   empty_value: 5,
   extra_key: 1,
   identical_value: 1,
@@ -184,6 +184,45 @@ export function extractMarkup(value) {
   return tags.sort();
 }
 
+const VOID_MARKUP_TAGS = new Set([
+  "area",
+  "base",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "param",
+  "source",
+  "track",
+  "wbr"
+]);
+
+export function hasBalancedMarkup(value) {
+  const stack = [];
+  for (const match of String(value ?? "").matchAll(
+    /<\/?([A-Za-z][A-Za-z0-9:_-]*)(?:\s[^<>]*?)?\/?>/g
+  )) {
+    const raw = match[0].replace(/\s+/g, "").toLowerCase();
+    const name = match[1].toLowerCase();
+    const closing = raw.startsWith("</");
+    const selfClosing = raw.endsWith("/>");
+    if (VOID_MARKUP_TAGS.has(name)) {
+      if (closing) return false;
+      continue;
+    }
+    if (closing) {
+      if (stack.pop() !== name) return false;
+    } else if (!selfClosing) {
+      stack.push(name);
+    }
+  }
+  return stack.length === 0;
+}
+
 function findClosingBrace(text, start) {
   let depth = 1;
   for (let index = start + 1; index < text.length; index += 1) {
@@ -286,7 +325,6 @@ function severityFor(type) {
   return [
     "missing_key",
     "placeholder_mismatch",
-    "tag_mismatch",
     "empty_value"
   ].includes(type)
     ? "error"
@@ -435,19 +473,27 @@ export function analyzeLocales(sourceInput, targetInput, options = {}) {
 
     const sourceTags = extractMarkup(pluralSourceValue);
     const targetTags = extractMarkup(targetValue);
+    const sourceTagsBalanced = hasBalancedMarkup(pluralSourceValue);
+    const targetTagsBalanced = hasBalancedMarkup(targetValue);
     const tagMismatch = plural
       ? targetTags.some((tag) => !sourceTags.includes(tag))
       : !sameSet(sourceTags, targetTags);
-    if (tagMismatch) {
+    if (tagMismatch || !sourceTagsBalanced || !targetTagsBalanced) {
+      const integrityError = !sourceTagsBalanced || !targetTagsBalanced;
       issues.push({
         type: "tag_mismatch",
-        severity: severityFor("tag_mismatch"),
+        severity: integrityError ? "error" : "warning",
         key,
         title: issueTitle("tag_mismatch"),
         source: sourceValue,
         target: targetValue,
         sourceTags,
-        targetTags
+        targetTags,
+        detail: !sourceTagsBalanced
+          ? "Source contains unmatched HTML markup."
+          : !targetTagsBalanced
+            ? "Target contains unmatched HTML markup."
+            : "Target uses different but balanced HTML markup; review whether the content change was intentional."
       });
     }
 
@@ -516,10 +562,7 @@ export function analyzeLocales(sourceInput, targetInput, options = {}) {
   for (const issue of issues) {
     if (issue.type === "missing_key" || issue.type === "missing_plural")
       counts.missing += 1;
-    else if (
-      issue.type === "placeholder_mismatch" ||
-      issue.type === "tag_mismatch"
-    )
+    else if (issue.type === "placeholder_mismatch")
       counts.placeholders += 1;
     else if (issue.type === "empty_value") counts.empty += 1;
     else counts.other += 1;
