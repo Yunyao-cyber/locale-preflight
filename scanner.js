@@ -140,6 +140,27 @@ function pluralKeyParts(key) {
   };
 }
 
+function pluralBasesIn(source) {
+  const candidates = new Map();
+  for (const key of Object.keys(source)) {
+    const plural = pluralKeyParts(key);
+    if (!plural) continue;
+    const keys = candidates.get(plural.base) || [];
+    keys.push(key);
+    candidates.set(plural.base, keys);
+  }
+
+  return new Set(
+    [...candidates.entries()]
+      .filter(
+        ([, keys]) =>
+          keys.length >= 2 ||
+          keys.some((key) => extractPlaceholders(source[key]).length > 0)
+      )
+      .map(([base]) => base)
+  );
+}
+
 function pluralCategoriesForLocale(locale) {
   if (!locale) return null;
   try {
@@ -400,9 +421,7 @@ export function analyzeLocales(sourceInput, targetInput, options = {}) {
   const targetSet = new Set(targetKeys);
   const sourceSet = new Set(sourceKeys);
   const targetPluralCategories = pluralCategoriesForLocale(options.targetLocale);
-  const sourcePluralBases = new Set(
-    sourceKeys.map(pluralKeyParts).filter(Boolean).map((item) => item.base)
-  );
+  const sourcePluralBases = pluralBasesIn(source);
   const reportedMissing = new Set();
 
   if (targetPluralCategories) {
@@ -429,7 +448,11 @@ export function analyzeLocales(sourceInput, targetInput, options = {}) {
   }
 
   for (const key of sourceKeys) {
-    const plural = pluralKeyParts(key);
+    const pluralCandidate = pluralKeyParts(key);
+    const plural =
+      pluralCandidate && sourcePluralBases.has(pluralCandidate.base)
+        ? pluralCandidate
+        : null;
     if (
       plural &&
       targetPluralCategories &&
@@ -539,7 +562,11 @@ export function analyzeLocales(sourceInput, targetInput, options = {}) {
   }
 
   for (const key of targetKeys) {
-    const plural = pluralKeyParts(key);
+    const pluralCandidate = pluralKeyParts(key);
+    const plural =
+      pluralCandidate && sourcePluralBases.has(pluralCandidate.base)
+        ? pluralCandidate
+        : null;
     if (
       plural &&
       targetPluralCategories &&

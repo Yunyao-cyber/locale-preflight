@@ -226,6 +226,25 @@ test("uses target-language plural categories for plural keys", () => {
   );
 });
 
+test("does not treat enum suffixes as plural categories", () => {
+  const result = analyzeLocales(
+    {
+      cancelReason_other: "Other",
+      plain_other: "Fallback text"
+    },
+    {
+      cancelReason_other: "Інше",
+      plain_other: "Резервний текст"
+    },
+    { targetLocale: "uk" }
+  );
+  assert.equal(result.counts.missing, 0);
+  assert.equal(
+    result.issues.filter((issue) => issue.type === "missing_plural").length,
+    0
+  );
+});
+
 test("detects missing and changed HTML markup", () => {
   assert.deepEqual(
     extractMarkup('Read <strong class="label">{{title}}</strong><br />'),
