@@ -39,7 +39,10 @@ const ISSUE_CAPS = {
   long_value: 10
 };
 
-export function flattenObject(input, prefix = "", output = {}) {
+export function flattenObject(input, prefix = "", output = {}, depth = 0) {
+  if (depth > 50) {
+    throw new Error("Locale nesting is deeper than 50 levels.");
+  }
   if (input === null || typeof input !== "object") {
     if (prefix) output[prefix] = input;
     return output;
@@ -49,7 +52,7 @@ export function flattenObject(input, prefix = "", output = {}) {
     input.forEach((value, index) => {
       const key = `${prefix}[${index}]`;
       if (value !== null && typeof value === "object") {
-        flattenObject(value, key, output);
+        flattenObject(value, key, output, depth + 1);
       } else {
         output[key] = value;
       }
@@ -60,7 +63,7 @@ export function flattenObject(input, prefix = "", output = {}) {
   for (const [key, value] of Object.entries(input)) {
     const nextKey = prefix ? `${prefix}.${key}` : key;
     if (value !== null && typeof value === "object") {
-      flattenObject(value, nextKey, output);
+      flattenObject(value, nextKey, output, depth + 1);
     } else {
       output[nextKey] = value;
     }

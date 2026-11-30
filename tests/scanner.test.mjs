@@ -44,6 +44,14 @@ test("rejects invalid JSON root", () => {
   assert.throws(() => parseLocale("{", "source"), /source:/);
 });
 
+test("rejects excessively deep nesting", () => {
+  let nested = "value";
+  for (let index = 0; index < 55; index += 1) {
+    nested = { child: nested };
+  }
+  assert.throws(() => flattenObject(nested), /deeper than 50 levels/);
+});
+
 test("extracts supported placeholder formats", () => {
   assert.deepEqual(
     extractPlaceholders("Hi {{ name }}, %s, %d, %1$s, %(user)s, {count}"),

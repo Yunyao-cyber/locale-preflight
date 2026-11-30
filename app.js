@@ -45,6 +45,7 @@ const state = {
 };
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
+const MAX_PASTED_SIZE = 2 * 1024 * 1024;
 
 function showToast(message) {
   elements.toast.textContent = message;
@@ -163,6 +164,12 @@ function runCheck({ scroll = true } = {}) {
     showError("");
     if (!elements.sourceInput.value.trim() || !elements.targetInput.value.trim()) {
       throw new Error("Load both a source locale and a target locale first.");
+    }
+    if (
+      elements.sourceInput.value.length > MAX_PASTED_SIZE ||
+      elements.targetInput.value.length > MAX_PASTED_SIZE
+    ) {
+      throw new Error("Each locale input is limited to 2 million characters in this MVP.");
     }
     state.result = analyzeLocales(
       elements.sourceInput.value,
