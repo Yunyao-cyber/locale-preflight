@@ -36,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Yunyao-cyber/l10n-guard@v0.2.0
+      - uses: Yunyao-cyber/l10n-guard@v0.2.1
         with:
           source: locales/en.json
           target: locales/fr.json

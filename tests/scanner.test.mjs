@@ -13,7 +13,7 @@ const source = {
     title: "Welcome",
     greeting: "Hello, {name}",
     count: "You have {count} items",
-    empty: "",
+    empty: "No results",
     copied: "Copied",
     missingKey: "This key never reached the target"
   }
@@ -59,6 +59,26 @@ test("extracts supported placeholder formats", () => {
   );
 });
 
+test("treats ICU plural branch text as content, not placeholders", () => {
+  assert.deepEqual(
+    extractPlaceholders("{count, plural, =1 {minute} other {minutes}}"),
+    ["{count}"]
+  );
+  assert.deepEqual(
+    extractPlaceholders("{count, plural, one {day} other {days}}"),
+    ["{count}"]
+  );
+});
+
+test("extracts placeholders nested inside ICU branches", () => {
+  assert.deepEqual(
+    extractPlaceholders(
+      "{count, plural, =1 {Moved 1 case to {folder}} other {Moved # cases to {folder}}}{dest, select, sameName {} crossProject { in {projectName}} other {}}"
+    ),
+    ["{count}", "{dest}", "{folder}", "{projectName}"]
+  );
+});
+
 test("detects key, placeholder, empty, extra, and identical issues", () => {
   const result = analyzeLocales(source, target);
   assert.ok(result.score < 100);
@@ -77,6 +97,14 @@ test("clean locale files receive a perfect score", () => {
     { hello: "Bonjour" }
   );
   assert.equal(result.score, 100);
+  assert.equal(result.issues.length, 0);
+});
+
+test("does not flag a target as empty when the source is intentionally empty", () => {
+  const result = analyzeLocales(
+    { separator: "", title: "Title" },
+    { separator: "", title: "Titre" }
+  );
   assert.equal(result.issues.length, 0);
 });
 

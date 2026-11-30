@@ -85,16 +85,105 @@ export function parseLocale(text, fallbackName = "locale") {
 }
 
 export function extractPlaceholders(value) {
-  const source = String(value ?? "");
+  let source = String(value ?? "");
   const placeholders = new Set();
 
-  for (const { pattern, token } of PLACEHOLDER_PATTERNS) {
-    for (const match of source.matchAll(pattern)) {
+  for (const match of source.matchAll(PLACEHOLDER_PATTERNS[0].pattern)) {
+    placeholders.add(PLACEHOLDER_PATTERNS[0].token(match));
+  }
+
+  // Remove double-brace placeholders before scanning single-brace ICU syntax.
+  source = source.replace(PLACEHOLDER_PATTERNS[0].pattern, "");
+
+  const { masked } = scanBraceMessage(source, placeholders);
+
+  for (const { pattern, token } of PLACEHOLDER_PATTERNS.slice(2)) {
+    for (const match of masked.matchAll(pattern)) {
       placeholders.add(token(match));
     }
   }
 
   return [...placeholders].sort();
+}
+
+function findClosingBrace(text, start) {
+  let depth = 1;
+  for (let index = start + 1; index < text.length; index += 1) {
+    if (text[index] === "{") depth += 1;
+    if (text[index] === "}") depth -= 1;
+    if (depth === 0) return index;
+  }
+  return -1;
+}
+
+function splitTopLevel(value) {
+  const parts = [];
+  let current = "";
+  let depth = 0;
+  for (const character of value) {
+    if (character === "{") depth += 1;
+    if (character === "}") depth -= 1;
+    if (character === "," && depth === 0) {
+      parts.push(current);
+      current = "";
+    } else {
+      current += character;
+    }
+  }
+  parts.push(current);
+  return parts;
+}
+
+function scanBraceMessage(text, placeholders) {
+  let masked = "";
+  let index = 0;
+  while (index < text.length) {
+    if (text[index] !== "{") {
+      masked += text[index];
+      index += 1;
+      continue;
+    }
+
+    const closing = findClosingBrace(text, index);
+    if (closing < 0) {
+      masked += text.slice(index);
+      break;
+    }
+
+    const inner = text.slice(index + 1, closing);
+    const parts = splitTopLevel(inner);
+    const variable = parts[0].trim();
+    if (!/^[A-Za-z0-9_.-]+$/.test(variable)) {
+      masked += " ".repeat(closing - index + 1);
+      index = closing + 1;
+      continue;
+    }
+
+    placeholders.add(`{${variable}}`);
+    const format = parts[1]?.trim();
+    if (["plural", "select", "selectordinal"].includes(format)) {
+      scanIcuBranches(parts.slice(2).join(","), placeholders);
+    }
+
+    masked += " ".repeat(closing - index + 1);
+    index = closing + 1;
+  }
+  return { masked };
+}
+
+function scanIcuBranches(text, placeholders) {
+  let index = 0;
+  while (index < text.length) {
+    if (text[index] !== "{") {
+      index += 1;
+      continue;
+    }
+    const closing = findClosingBrace(text, index);
+    if (closing < 0) return;
+    const branchBody = text.slice(index + 1, closing);
+    scanBraceMessage(branchBody, placeholders);
+    index = closing + 1;
+  }
 }
 
 function sameSet(left, right) {
@@ -179,6 +268,7 @@ export function analyzeLocales(sourceInput, targetInput) {
 
     const sourceValue = String(source[key] ?? "");
     const targetValue = String(target[key] ?? "");
+    if (!sourceValue.trim()) continue;
     if (!targetValue.trim()) {
       issues.push({
         type: "empty_value",
