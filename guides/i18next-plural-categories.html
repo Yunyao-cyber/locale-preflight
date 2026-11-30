@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Understand i18next plural categories by locale and avoid false positives when validating translated JSON files."
+    />
+    <title>i18next plural categories by locale</title>
+    <link rel="canonical" href="https://yunyao-cyber.github.io/locale-preflight/guides/i18next-plural-categories.html" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./guide.css" />
+  </head>
+  <body>
+    <header class="shell">
+      <a class="brand" href="../"><span class="mark">LP</span><span>Locale Preflight</span></a>
+      <nav><a href="../#checker">Check your files</a><a href="../">Home</a></nav>
+    </header>
+    <main class="shell">
+      <p class="eyebrow">I18NEXT PLURALS</p>
+      <h1>A missing <code>_one</code> key is not always a missing translation.</h1>
+      <p class="lede">
+        Different languages use different plural categories. Treating English’s
+        categories as universal creates false bugs in Chinese, Japanese, Arabic,
+        and many other locales.
+      </p>
+
+      <h2>English: <code>one</code> and <code>other</code></h2>
+      <pre><code>{
+  "item_one": "{{count}} item",
+  "item_other": "{{count}} items"
+}</code></pre>
+
+      <h2>Chinese and Japanese: <code>other</code></h2>
+      <p>
+        `Intl.PluralRules("zh")` and `Intl.PluralRules("ja")` require only the
+        <code>other</code> category.
+      </p>
+      <pre><code>{
+  "item_other": "{{count}} 个项目"
+}</code></pre>
+      <p>
+        Requiring a Chinese <code>_one</code> key usually creates a false
+        positive. The application’s locale-specific plural rules do not select
+        that category.
+      </p>
+
+      <h2>Arabic: six categories</h2>
+      <p>
+        Arabic can use <code>zero</code>, <code>one</code>, <code>two</code>,
+        <code>few</code>, <code>many</code>, and <code>other</code>.
+      </p>
+      <pre><code>{
+  "item_zero": "لا عناصر",
+  "item_one": "عنصر واحد",
+  "item_two": "عنصران",
+  "item_few": "{{count}} عناصر",
+  "item_many": "{{count}} عنصرًا",
+  "item_other": "{{count}} عنصر"
+}</code></pre>
+      <p>
+        A singular branch may intentionally omit <code>{{count}}</code> while
+        still saying “one item.” The placeholder must be valid when it appears,
+        but it is not always required in every plural branch.
+      </p>
+
+      <h2>Use the target locale, not the source locale</h2>
+      <p>
+        An English source commonly contains <code>_one</code> and
+        <code>_other</code>. Each target file should follow the plural
+        categories of its own language, not duplicate English mechanically.
+      </p>
+      <div class="callout">
+        <strong>Validation rule:</strong> derive expected categories with
+        <code>Intl.PluralRules(targetLocale).resolvedOptions().pluralCategories</code>.
+      </div>
+
+      <h2>Directory layouts need context too</h2>
+      <p>
+        A generic file named <code>translation.json</code> is not enough to know
+        the target language. Tools should also inspect the parent path, such as
+        <code>locales/zh-CN/translation.json</code>, or let the user select the
+        locale explicitly.
+      </p>
+
+      <div class="cta">
+        <p>
+          Compare source and target JSON with target-language plural rules and
+          rich-text checks.
+        </p>
+        <a class="button" href="../?demo=1#checker">Open the demo</a>
+      </div>
+    </main>
+    <footer><div class="shell">Locale Preflight · Local-first localization QA</div></footer>
+  </body>
+</html>
