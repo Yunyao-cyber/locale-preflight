@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   analyzeLocales,
   buildMarkdownReport,
+  detectLocaleFromFilename,
   extractPlaceholders,
   flattenObject,
   parseLocale
@@ -106,6 +107,36 @@ test("does not flag a target as empty when the source is intentionally empty", (
     { separator: "", title: "Titre" }
   );
   assert.equal(result.issues.length, 0);
+});
+
+test("detects locale codes from common locale filenames", () => {
+  assert.equal(detectLocaleFromFilename("locales/fr-FR.json"), "fr-FR");
+  assert.equal(detectLocaleFromFilename("messages/pt_BR.json"), "pt-BR");
+  assert.equal(detectLocaleFromFilename("cn.json"), "zh");
+  assert.equal(detectLocaleFromFilename("target.json"), null);
+});
+
+test("uses target-language plural categories for plural keys", () => {
+  const source = {
+    item_one: "{{count}} item",
+    item_other: "{{count}} items"
+  };
+  const chinese = { item_other: "{{count}} 个项目" };
+  const chineseResult = analyzeLocales(source, chinese, { targetLocale: "zh" });
+  assert.equal(chineseResult.counts.missing, 0);
+  assert.equal(chineseResult.counts.placeholders, 0);
+
+  const arabic = {
+    item_zero: "لا عناصر",
+    item_one: "عنصر واحد",
+    item_two: "عنصران",
+    item_few: "{{count}} عناصر",
+    item_many: "{{count}} عنصرًا",
+    item_other: "{{count}} عنصر"
+  };
+  const arabicResult = analyzeLocales(source, arabic, { targetLocale: "ar" });
+  assert.equal(arabicResult.counts.missing, 0);
+  assert.equal(arabicResult.counts.placeholders, 0);
 });
 
 test("markdown report includes privacy statement and issue keys", () => {

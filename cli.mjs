@@ -3,7 +3,8 @@
 import { promises as fs } from "node:fs";
 import {
   analyzeLocales,
-  buildMarkdownReport
+  buildMarkdownReport,
+  detectLocaleFromFilename
 } from "./scanner.js";
 
 function parseArgs(argv) {
@@ -67,7 +68,9 @@ Options:
     const targetText = await fs.readFile(targetPath, "utf8");
     results.push({
       targetPath,
-      result: analyzeLocales(sourceText, targetText)
+      result: analyzeLocales(sourceText, targetText, {
+        targetLocale: detectLocaleFromFilename(targetPath)
+      })
     });
   }
   const report =

@@ -39,6 +39,8 @@ const ISSUE_CAPS = {
   long_value: 10
 };
 
+const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
+
 export function flattenObject(input, prefix = "", output = {}, depth = 0) {
   if (depth > 50) {
     throw new Error("Locale nesting is deeper than 50 levels.");
@@ -82,6 +84,42 @@ export function parseLocale(text, fallbackName = "locale") {
     throw new Error(`${fallbackName}: the root value must be a JSON object`);
   }
   return flattenObject(parsed);
+}
+
+export function detectLocaleFromFilename(filename) {
+  const base = String(filename)
+    .split(/[\\/]/)
+    .pop()
+    .replace(/\.json$/i, "");
+  if (!/^[a-z]{2,3}([-_][a-z0-9]{2,4})?$/i.test(base)) return null;
+  const normalized = base.replace("_", "-");
+  const aliases = {
+    cn: "zh",
+    jp: "ja",
+    kr: "ko",
+    tw: "zh-TW"
+  };
+  return aliases[normalized.toLowerCase()] || normalized;
+}
+
+function pluralKeyParts(key) {
+  const match = key.match(PLURAL_SUFFIX);
+  if (!match) return null;
+  return {
+    base: key.slice(0, -match[0].length),
+    category: match[1]
+  };
+}
+
+function pluralCategoriesForLocale(locale) {
+  if (!locale) return null;
+  try {
+    return new Set(
+      new Intl.PluralRules(locale).resolvedOptions().pluralCategories
+    );
+  } catch {
+    return null;
+  }
 }
 
 export function extractPlaceholders(value) {
@@ -238,7 +276,7 @@ function issueDetail(issue) {
   return "";
 }
 
-export function analyzeLocales(sourceInput, targetInput) {
+export function analyzeLocales(sourceInput, targetInput, options = {}) {
   const source =
     typeof sourceInput === "string"
       ? parseLocale(sourceInput, "source")
@@ -252,9 +290,42 @@ export function analyzeLocales(sourceInput, targetInput) {
   const targetKeys = Object.keys(target);
   const targetSet = new Set(targetKeys);
   const sourceSet = new Set(sourceKeys);
+  const targetPluralCategories = pluralCategoriesForLocale(options.targetLocale);
+  const sourcePluralBases = new Set(
+    sourceKeys.map(pluralKeyParts).filter(Boolean).map((item) => item.base)
+  );
+  const reportedMissing = new Set();
+
+  if (targetPluralCategories) {
+    for (const base of sourcePluralBases) {
+      for (const category of targetPluralCategories) {
+        const key = `${base}_${category}`;
+        if (targetSet.has(key)) continue;
+        reportedMissing.add(key);
+        issues.push({
+          type: "missing_key",
+          severity: severityFor("missing_key"),
+          key,
+          title: "Missing plural form",
+          source: String(source[`${base}_other`] ?? source[`${base}_one`] ?? ""),
+          target: "",
+          detail: `${options.targetLocale} requires the “${category}” plural category.`
+        });
+      }
+    }
+  }
 
   for (const key of sourceKeys) {
+    const plural = pluralKeyParts(key);
+    if (
+      plural &&
+      targetPluralCategories &&
+      !targetPluralCategories.has(plural.category)
+    ) {
+      continue;
+    }
     if (!targetSet.has(key)) {
+      if (reportedMissing.has(key)) continue;
       issues.push({
         type: "missing_key",
         severity: severityFor("missing_key"),
@@ -281,9 +352,18 @@ export function analyzeLocales(sourceInput, targetInput) {
       continue;
     }
 
-    const sourcePlaceholders = extractPlaceholders(sourceValue);
+    const pluralSourceValue =
+      plural && source[`${plural.base}_other`] !== undefined
+        ? String(source[`${plural.base}_other`])
+        : sourceValue;
+    const sourcePlaceholders = extractPlaceholders(pluralSourceValue);
     const targetPlaceholders = extractPlaceholders(targetValue);
-    if (!sameSet(sourcePlaceholders, targetPlaceholders)) {
+    const placeholderMismatch = plural
+      ? targetPlaceholders.some(
+          (placeholder) => !sourcePlaceholders.includes(placeholder)
+        )
+      : !sameSet(sourcePlaceholders, targetPlaceholders);
+    if (placeholderMismatch) {
       issues.push({
         type: "placeholder_mismatch",
         severity: severityFor("placeholder_mismatch"),
@@ -320,6 +400,23 @@ export function analyzeLocales(sourceInput, targetInput) {
   }
 
   for (const key of targetKeys) {
+    const plural = pluralKeyParts(key);
+    if (
+      plural &&
+      targetPluralCategories &&
+      !targetPluralCategories.has(plural.category)
+    ) {
+      issues.push({
+        type: "extra_key",
+        severity: severityFor("extra_key"),
+        key,
+        title: "Unsupported plural form",
+        source: "",
+        target: String(target[key] ?? ""),
+        detail: `${options.targetLocale} does not use the “${plural.category}” plural category.`
+      });
+      continue;
+    }
     if (!sourceSet.has(key)) {
       issues.push({
         type: "extra_key",
@@ -379,7 +476,7 @@ export function analyzeLocales(sourceInput, targetInput) {
     counts,
     issues: issues.map((issue) => ({
       ...issue,
-      detail: issueDetail(issue)
+      detail: issue.detail || issueDetail(issue)
     })),
     summary: {
       sourceKeys: sourceKeys.length,

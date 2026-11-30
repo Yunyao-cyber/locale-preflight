@@ -512,6 +512,16 @@ textarea::placeholder {
   font-size: 9px;
 }
 
+.file-meta select {
+  max-width: 170px;
+  padding: 4px 22px 4px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  background: var(--surface-raised);
+  font-size: 9px;
+}
+
 .action-bar {
   display: flex;
   align-items: center;

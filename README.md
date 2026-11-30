@@ -19,6 +19,7 @@ The MVP runs entirely in the browser. Locale files are never uploaded.
 - Flat and nested JSON support
 - Missing and extra key detection
 - Brace, double-brace, printf, positional, and named placeholder checks
+- Locale-aware plural category checks using `Intl.PluralRules`
 - Empty translation detection
 - Untranslated-value warnings
 - UI-length risk warnings
@@ -71,7 +72,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Yunyao-cyber/locale-preflight@v0.4.0
+      - uses: Yunyao-cyber/locale-preflight@v0.4.1
         with:
           source: locales/en.json
           target: locales/fr.json,locales/de.json,locales/ja.json

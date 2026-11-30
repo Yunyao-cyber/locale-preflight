@@ -1,6 +1,7 @@
 import {
   analyzeLocales,
   buildMarkdownReport,
+  detectLocaleFromFilename,
   SAMPLE_LOCALES
 } from "./scanner.js";
 
@@ -9,6 +10,7 @@ const elements = {
   targetFile: document.querySelector("#targetFile"),
   sourceInput: document.querySelector("#sourceInput"),
   targetInput: document.querySelector("#targetInput"),
+  targetLocaleSelect: document.querySelector("#targetLocaleSelect"),
   sourceMeta: document.querySelector("#sourceMeta"),
   targetMeta: document.querySelector("#targetMeta"),
   sourcePanelTitle: document.querySelector("#sourcePanelTitle"),
@@ -94,6 +96,7 @@ async function readLocaleFile(file, side) {
 function loadSample() {
   state.sourceName = "en.json";
   state.targetName = "zh-CN.json";
+  elements.targetLocaleSelect.value = "auto";
   elements.sourceInput.value = JSON.stringify(SAMPLE_LOCALES.source, null, 2);
   elements.targetInput.value = JSON.stringify(SAMPLE_LOCALES.target, null, 2);
   updateMeta("source");
@@ -173,7 +176,13 @@ function runCheck({ scroll = true } = {}) {
     }
     state.result = analyzeLocales(
       elements.sourceInput.value,
-      elements.targetInput.value
+      elements.targetInput.value,
+      {
+        targetLocale:
+          elements.targetLocaleSelect.value === "auto"
+            ? detectLocaleFromFilename(state.targetName)
+            : elements.targetLocaleSelect.value
+      }
     );
     state.generatedAt = new Date().toISOString();
     elements.results.hidden = false;
