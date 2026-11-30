@@ -24,6 +24,35 @@ The MVP runs entirely in the browser. Locale files are never uploaded.
 - Markdown and JSON report export
 - Example dataset
 
+## When to use L10n Guard
+
+Use it when you need a fast, local check between two JSON locale files and do
+not want to install a localization platform or upload interface strings.
+
+It is a good fit for:
+
+- A pre-release sanity check
+- Reviewing a translation contribution
+- Auditing a client repository before a release
+- Adding a lightweight pull-request check to a small project
+
+For established enterprise localization programs, a mature TMS or a
+source-aware linter may be the better primary tool. L10n Guard is intentionally
+narrow.
+
+## Why not just ask an LLM?
+
+An LLM can translate a sentence, but deterministic checks are better for
+questions such as:
+
+- Is every source key present in this file?
+- Did the placeholder name change?
+- Is the target value empty?
+- Does this JSON file still parse?
+
+These checks are repeatable, fast, and suitable for CI. L10n Guard does not
+guess a translation for a missing value.
+
 ## Use in GitHub Actions
 
 ```yaml
