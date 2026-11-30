@@ -1,9 +1,29 @@
 {
   "name": "locale-preflight",
-  "version": "0.4.9",
-  "private": true,
+  "version": "0.4.10",
   "type": "module",
   "description": "Local-first localization QA for JSON locale files.",
+  "license": "MIT",
+  "homepage": "https://yunyao-cyber.github.io/locale-preflight/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yunyao-cyber/locale-preflight.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Yunyao-cyber/locale-preflight/issues"
+  },
+  "keywords": [
+    "i18n",
+    "l10n",
+    "localization",
+    "json",
+    "translation",
+    "github-actions",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "files": [
     "action.yml",
     "cli.mjs",
@@ -12,7 +32,7 @@
     "LICENSE"
   ],
   "bin": {
-    "locale-preflight": "./cli.mjs"
+    "locale-preflight": "cli.mjs"
   },
   "scripts": {
     "start": "python3 -m http.server 8080",
