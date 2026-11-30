@@ -89,19 +89,39 @@ export function parseLocale(text, fallbackName = "locale") {
 }
 
 export function detectLocaleFromFilename(filename) {
-  const base = String(filename)
-    .split(/[\\/]/)
-    .pop()
-    .replace(/\.json$/i, "");
-  if (!/^[a-z]{2,3}([-_][a-z0-9]{2,4})?$/i.test(base)) return null;
-  const normalized = base.replace("_", "-");
   const aliases = {
     cn: "zh",
     jp: "ja",
     kr: "ko",
     tw: "zh-TW"
   };
-  return aliases[normalized.toLowerCase()] || normalized;
+  const parts = String(filename).split(/[\\/]/).filter(Boolean);
+  const candidates = [];
+
+  for (let index = parts.length - 1; index >= 0; index -= 1) {
+    const part = parts[index].replace(/\.json$/i, "");
+    candidates.push(part);
+    if (index === parts.length - 1) {
+      candidates.push(...part.split(".").reverse());
+    }
+  }
+
+  const supportedLanguages = (() => {
+    try {
+      return new Set(Intl.supportedValuesOf("language"));
+    } catch {
+      return null;
+    }
+  })();
+
+  for (const candidate of candidates) {
+    if (!/^[a-z]{2,3}([-_][a-z0-9]{2,4})?$/i.test(candidate)) continue;
+    const normalized = candidate.replace("_", "-");
+    const language = normalized.split("-")[0].toLowerCase();
+    if (supportedLanguages && !supportedLanguages.has(language)) continue;
+    return aliases[language] || normalized;
+  }
+  return null;
 }
 
 function pluralKeyParts(key) {

@@ -114,6 +114,12 @@ test("detects locale codes from common locale filenames", () => {
   assert.equal(detectLocaleFromFilename("locales/fr-FR.json"), "fr-FR");
   assert.equal(detectLocaleFromFilename("messages/pt_BR.json"), "pt-BR");
   assert.equal(detectLocaleFromFilename("cn.json"), "zh");
+  assert.equal(
+    detectLocaleFromFilename("apps/client/public/locales/zh-CN/translation.json"),
+    "zh-CN"
+  );
+  assert.equal(detectLocaleFromFilename("messages/ja/translation.json"), "ja");
+  assert.equal(detectLocaleFromFilename("locales/messages.de-DE.json"), "de-DE");
   assert.equal(detectLocaleFromFilename("target.json"), null);
 });
 
