@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Learn why translated UI strings break when placeholder names are changed, and how to validate JSON locale files before release."
+    />
+    <title>Placeholder mismatch: why translated interfaces break</title>
+    <link rel="canonical" href="https://yunyao-cyber.github.io/l10n-guard/guides/placeholder-mismatch.html" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./guide.css" />
+  </head>
+  <body>
+    <header class="shell">
+      <a class="brand" href="../"><span class="mark">LG</span><span>L10n Guard</span></a>
+      <nav><a href="../#checker">Check your files</a><a href="../">Home</a></nav>
+    </header>
+    <main class="shell">
+      <p class="eyebrow">LOCALIZATION DEBUGGING</p>
+      <h1>Why translated interfaces break when placeholders are translated.</h1>
+      <p class="lede">
+        A translation can read perfectly and still crash at runtime. The usual
+        cause is a changed interpolation placeholder such as <code>{name}</code>,
+        <code>{{name}}</code>, or <code>%s</code>.
+      </p>
+
+      <h2>The failure in one example</h2>
+      <p>The source string contains a placeholder called <code>name</code>:</p>
+      <pre><code>{
+  "greeting": "Hello, {name}"
+}</code></pre>
+      <p>A translated value translates the placeholder itself:</p>
+      <pre><code>{
+  "greeting": "Bonjour, {nom}"
+}</code></pre>
+      <p>
+        The application supplies a value named <code>name</code>. It does not
+        know what <code>nom</code> means, so the user may see a literal
+        <code>{nom}</code> or an interpolation error.
+      </p>
+
+      <div class="callout">
+        <strong>Rule:</strong> translate the sentence around a placeholder, but
+        keep the placeholder’s name and syntax unchanged.
+      </div>
+
+      <h2>Common placeholder formats</h2>
+      <ul>
+        <li><code>{name}</code> — brace interpolation used by many libraries</li>
+        <li><code>{{name}}</code> — i18next and Handlebars-style interpolation</li>
+        <li><code>%s</code>, <code>%d</code> — printf-style placeholders</li>
+        <li><code>%1$s</code> — positional printf placeholders</li>
+        <li><code>%(user)s</code> — named printf placeholders</li>
+      </ul>
+      <p>
+        These formats are not interchangeable. Changing <code>{{name}}</code> to
+        <code>{name}</code> is also a mismatch.
+      </p>
+
+      <h2>ICU plural and select messages</h2>
+      <p>ICU messages contain branch text inside braces:</p>
+      <pre><code>{count, plural,
+  one {# item}
+  other {# items}
+}</code></pre>
+      <p>
+        Translate words such as “item” and “items,” but keep
+        <code>count</code>, the plural keywords, and nested variables such as
+        <code>{folder}</code> intact.
+      </p>
+
+      <h2>How to check a release</h2>
+      <ol>
+        <li>Use the same placeholder syntax in source and target strings.</li>
+        <li>Keep placeholder names unchanged across every locale.</li>
+        <li>Check nested ICU branches, not only the outer string.</li>
+        <li>Run the check before the translation file reaches production.</li>
+      </ol>
+
+      <div class="cta">
+        <p>
+          Compare your source and translated JSON files in the browser. No
+          signup and no file uploads.
+        </p>
+        <a class="button" href="../#checker">Run L10n Guard</a>
+      </div>
+    </main>
+    <footer><div class="shell">L10n Guard · Local-first localization QA</div></footer>
+  </body>
+</html>

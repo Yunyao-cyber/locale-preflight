@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Find missing, extra, and empty JSON translation keys before release with a repeatable localization QA workflow."
+    />
+    <title>How to find missing JSON translation keys</title>
+    <link rel="canonical" href="https://yunyao-cyber.github.io/l10n-guard/guides/missing-json-translation-keys.html" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./guide.css" />
+  </head>
+  <body>
+    <header class="shell">
+      <a class="brand" href="../"><span class="mark">LG</span><span>L10n Guard</span></a>
+      <nav><a href="../#checker">Check your files</a><a href="../">Home</a></nav>
+    </header>
+    <main class="shell">
+      <p class="eyebrow">JSON LOCALIZATION QA</p>
+      <h1>How to find missing JSON translation keys before release.</h1>
+      <p class="lede">
+        Missing keys rarely fail the build. They often appear as raw key names,
+        English fallback text, blank labels, or broken UI only after a release.
+      </p>
+
+      <h2>What a missing key looks like</h2>
+      <p>Your source locale contains a new string:</p>
+      <pre><code>{
+  "settings": {
+    "newFeature": "Turn on the new dashboard"
+  }
+}</code></pre>
+      <p>The target locale was not updated:</p>
+      <pre><code>{
+  "settings": {}
+}</code></pre>
+      <p>
+        The app may fall back to English, display
+        <code>settings.newFeature</code>, or render nothing depending on the
+        framework.
+      </p>
+
+      <h2>Four checks worth automating</h2>
+      <ul>
+        <li><strong>Missing:</strong> every source key should exist in the target file.</li>
+        <li><strong>Extra:</strong> obsolete target keys should be removed.</li>
+        <li><strong>Empty:</strong> source text should not map to an empty translation.</li>
+        <li><strong>Unchanged:</strong> a target value equal to the source may be intentionally untranslated copy, but it deserves review.</li>
+      </ul>
+
+      <h2>Check before merge</h2>
+      <p>
+        Add the comparison to pull requests so missing keys are reported beside
+        the change that introduced them.
+      </p>
+      <pre><code>- uses: Yunyao-cyber/l10n-guard@v0.3.0
+  with:
+    source: locales/en.json
+    target: locales/fr.json,locales/de.json,locales/ja.json</code></pre>
+      <p>
+        The action writes a workflow summary and fails the job when blocking
+        locale errors are present.
+      </p>
+
+      <div class="callout">
+        A missing translation is <strong>not automatically a missing key</strong>.
+        Empty values, absent keys, and fallback behavior are different failure
+        modes and should be reported separately.
+      </div>
+
+      <div class="cta">
+        <p>
+          Compare two JSON locale files in seconds, entirely in your browser.
+        </p>
+        <a class="button" href="../#checker">Check missing keys</a>
+      </div>
+    </main>
+    <footer><div class="shell">L10n Guard · Local-first localization QA</div></footer>
+  </body>
+</html>
