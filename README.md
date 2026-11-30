@@ -1,5 +1,9 @@
 # L10n Guard
 
+[![Live product](https://img.shields.io/badge/live-l10n--guard-9bd85b)](https://yunyao-cyber.github.io/l10n-guard/)
+[![Latest release](https://img.shields.io/github/v/release/Yunyao-cyber/l10n-guard)](https://github.com/Yunyao-cyber/l10n-guard/releases)
+[![License: MIT](https://img.shields.io/github/license/Yunyao-cyber/l10n-guard)](https://github.com/Yunyao-cyber/l10n-guard/blob/main/LICENSE)
+
 Catch broken translations before they ship.
 
 L10n Guard is a local-first web tool that compares source and target JSON locale files. It reports missing keys, extra keys, empty translations, placeholder mismatches, unchanged values, and suspicious length differences.

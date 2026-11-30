@@ -1,0 +1,31 @@
+name: Feature request
+description: Request a new locale format or release-workflow check.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Describe the release workflow or localization failure, not only the desired UI.
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: Relevant format or workflow
+      options:
+        - JSON
+        - YAML
+        - Flutter ARB
+        - Android XML
+        - Apple .strings
+        - XLIFF
+        - GitHub pull request checks
+        - Other
+  - type: textarea
+    id: current
+    attributes:
+      label: How do you handle this today?
+      description: Mention the current tool, script, or manual process if applicable.

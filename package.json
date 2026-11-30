@@ -4,6 +4,13 @@
   "private": true,
   "type": "module",
   "description": "Local-first localization QA for JSON locale files.",
+  "files": [
+    "action.yml",
+    "cli.mjs",
+    "scanner.js",
+    "README.md",
+    "LICENSE"
+  ],
   "bin": {
     "l10n-guard": "./cli.mjs"
   },
