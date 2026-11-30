@@ -7,21 +7,53 @@ import {
   detectLocaleFromFilename
 } from "./scanner.js";
 
+const VALUE_OPTIONS = new Set([
+  "source",
+  "target",
+  "fail-on-warnings",
+  "report"
+]);
+const FLAG_OPTIONS = new Map([
+  ["h", "help"],
+  ["help", "help"],
+  ["v", "version"],
+  ["version", "version"]
+]);
+
 function parseArgs(argv) {
   const result = {};
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
-    if (!argument.startsWith("--")) continue;
-    const key = argument.slice(2);
-    const next = argv[index + 1];
-    if (!next || next.startsWith("--")) {
-      result[key] = true;
-    } else {
-      result[key] = next;
-      index += 1;
+    if (!argument.startsWith("-")) {
+      return { error: `Unexpected positional argument: ${argument}` };
     }
+    const rawKey = argument.startsWith("--")
+      ? argument.slice(2)
+      : argument.slice(1);
+    const key = FLAG_OPTIONS.get(rawKey) || rawKey;
+    if (FLAG_OPTIONS.has(rawKey)) {
+      result[key] = true;
+      continue;
+    }
+    if (!VALUE_OPTIONS.has(key)) {
+      return { error: `Unknown option: ${argument}` };
+    }
+    const next = argv[index + 1];
+    if (!next || next.startsWith("-")) {
+      return { error: `Option ${argument} requires a value.` };
+    }
+    result[key] = next;
+    index += 1;
   }
-  return result;
+  return { args: result };
+}
+
+async function packageVersion() {
+  const packageText = await fs.readFile(
+    new URL("./package.json", import.meta.url),
+    "utf8"
+  );
+  return JSON.parse(packageText).version;
 }
 
 function escapeWorkflowCommand(value) {
@@ -34,17 +66,39 @@ function escapeWorkflowCommand(value) {
 }
 
 async function main() {
-  const args = parseArgs(process.argv.slice(2));
+  const parsed = parseArgs(process.argv.slice(2));
+  if (parsed.error) {
+    console.error(`Locale Preflight: ${parsed.error}`);
+    return 2;
+  }
+  const args = parsed.args;
   if (args.help) {
     console.log(`Usage:
   node cli.mjs --source locales/en.json --target locales/fr.json
 
 Options:
+  -h, --help                Show this help
+  -v, --version             Print the package version
   --source <path>           Source locale JSON file
   --target <paths>          Target JSON paths, comma-separated
   --fail-on-warnings <bool> Exit non-zero for warnings (default: false)
   --report <path>           Optional Markdown report path`);
     return 0;
+  }
+
+  if (args.version) {
+    console.log(await packageVersion());
+    return 0;
+  }
+
+  if (
+    args["fail-on-warnings"] !== undefined &&
+    !["true", "false"].includes(args["fail-on-warnings"])
+  ) {
+    console.error(
+      "Locale Preflight: --fail-on-warnings must be either true or false."
+    );
+    return 2;
   }
 
   if (!args.source || !args.target) {

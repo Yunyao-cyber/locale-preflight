@@ -69,3 +69,24 @@ test("CLI checks multiple comma-separated target locales", () => {
   assert.match(result.stdout, /zh-CN-clean\.json/);
   assert.match(result.stdout, /zh-CN-broken\.json/);
 });
+
+test("CLI rejects unknown options and invalid warning flags", () => {
+  const unknown = run("zh-CN-clean.json", ["--targets", "typo.json"]);
+  assert.equal(unknown.status, 2);
+  assert.match(unknown.stderr, /Unknown option: --targets/);
+
+  const invalidBoolean = run("zh-CN-clean.json", [
+    "--fail-on-warnings",
+    "yes"
+  ]);
+  assert.equal(invalidBoolean.status, 2);
+  assert.match(invalidBoolean.stderr, /must be either true or false/);
+});
+
+test("CLI prints its package version", () => {
+  const result = spawnSync(process.execPath, [CLI, "--version"], {
+    encoding: "utf8"
+  });
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /^\d+\.\d+\.\d+\s*$/);
+});
