@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Review HTML tag differences in translated UI strings without treating intentional emphasis changes as blocking localization errors."
+    />
+    <title>HTML tag mismatch in translations: error or warning?</title>
+    <link rel="canonical" href="https://yunyao-cyber.github.io/locale-preflight/guides/html-tag-mismatch-translations.html" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./guide.css" />
+  </head>
+  <body>
+    <header class="shell">
+      <a class="brand" href="../"><span class="mark">LP</span><span>Locale Preflight</span></a>
+      <nav><a href="../#checker">Check your files</a><a href="../">Home</a></nav>
+    </header>
+    <main class="shell">
+      <p class="eyebrow">RICH-TEXT LOCALIZATION QA</p>
+      <h1>Not every HTML tag difference is a translation bug.</h1>
+      <p class="lede">
+        Translation files often contain inline markup such as
+        <code>&lt;strong&gt;</code>, <code>&lt;b&gt;</code>,
+        <code>&lt;br&gt;</code>, and links. A target locale can legitimately
+        change emphasis, while broken nesting can still damage the interface.
+      </p>
+
+      <h2>A balanced emphasis change</h2>
+      <p>The English source emphasizes the placeholder:</p>
+      <pre><code>{
+  "help": "Read &lt;strong&gt;{{title}}&lt;/strong&gt;"
+}</code></pre>
+      <p>The French translation keeps the sentence and placeholder but drops the emphasis:</p>
+      <pre><code>{
+  "help": "Lire {{title}}"
+}</code></pre>
+      <p>
+        The meaning is still understandable and every tag in the target value
+        is balanced. This should be reviewed, but it should not block a release
+        by itself.
+      </p>
+
+      <div class="callout">
+        <strong>Useful distinction:</strong> flag malformed target markup as an
+        error; flag a balanced tag difference as a warning that a human can
+        accept.
+      </div>
+
+      <h2>What actually needs to block a release</h2>
+      <ul>
+        <li>An opening tag without its closing tag.</li>
+        <li>Closing tags in the wrong order.</li>
+        <li>A link, button, or another interaction-critical wrapper missing from the target.</li>
+        <li>Markup injected from an untrusted translation without escaping.</li>
+      </ul>
+      <p>Broken nesting is deterministic and suitable for CI:</p>
+      <pre><code>&lt;p&gt;Lire &lt;strong&gt;{{title}}&lt;/p&gt;</code></pre>
+
+      <h2>Why a simple tag-set comparison is not enough</h2>
+      <p>
+        Comparing only the list of source tags with the list of target tags
+        creates false positives. Languages often change emphasis and sentence
+        structure. Compare balance and nesting first, then report material
+        differences for human review.
+      </p>
+
+      <h2>Check rich-text locale files before merge</h2>
+      <pre><code>- uses: Yunyao-cyber/locale-preflight@v0.4.5
+  with:
+    source: locales/en.json
+    target: locales/fr.json,locales/de.json
+    fail-on-warnings: "true"</code></pre>
+      <p>
+        Locale Preflight treats unmatched markup as an error and balanced
+        emphasis changes as a warning. Leave <code>fail-on-warnings</code> on
+        when your team wants every markup difference reviewed.
+      </p>
+
+      <div class="cta">
+        <p>Check two JSON locale files locally, without uploading their contents.</p>
+        <a class="button" href="../#checker">Run Locale Preflight</a>
+      </div>
+    </main>
+    <footer><div class="shell">Locale Preflight · Local-first localization QA</div></footer>
+  </body>
+</html>
