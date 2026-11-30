@@ -28,7 +28,7 @@ The tool works with flat or nested JSON, gives every file a release-readiness sc
 
 There is no account, backend, or upload endpoint. Locale files stay in the browser tab.
 
-Try it: https://yunyao-cyber.github.io/locale-preflight/
+Try the instant demo: https://yunyao-cyber.github.io/locale-preflight/?demo=1#checker
 
 ## Show HN
 

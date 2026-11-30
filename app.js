@@ -290,3 +290,7 @@ for (const panel of document.querySelectorAll("[data-drop-target]")) {
 
 updateMeta("source");
 updateMeta("target");
+
+if (new URLSearchParams(window.location.search).get("demo") === "1") {
+  loadSample();
+}
