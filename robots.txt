@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://yunyao-cyber.github.io/l10n-guard/sitemap.xml
+Sitemap: https://yunyao-cyber.github.io/locale-preflight/sitemap.xml

@@ -1,4 +1,4 @@
-name: L10n Guard
+name: Locale Preflight
 description: Check JSON localization files for missing keys, broken placeholders, empty translations, and UI-length risks.
 author: Yunyao-cyber
 branding:
@@ -20,7 +20,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Run L10n Guard
+    - name: Run Locale Preflight
       shell: bash
       run: >-
         node "${{ github.action_path }}/cli.mjs"

@@ -116,7 +116,7 @@ test("markdown report includes privacy statement and issue keys", () => {
     result,
     generatedAt: "2026-11-30T00:00:00.000Z"
   });
-  assert.match(report, /L10n Guard report/);
+  assert.match(report, /Locale Preflight report/);
   assert.match(report, /app\.greeting/);
   assert.match(report, /No locale files were uploaded/);
 });

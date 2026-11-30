@@ -1,16 +1,16 @@
-# L10n Guard
+# Locale Preflight
 
-[![Live product](https://img.shields.io/badge/live-l10n--guard-9bd85b)](https://yunyao-cyber.github.io/l10n-guard/)
-[![Latest release](https://img.shields.io/github/v/release/Yunyao-cyber/l10n-guard)](https://github.com/Yunyao-cyber/l10n-guard/releases)
-[![License: MIT](https://img.shields.io/github/license/Yunyao-cyber/l10n-guard)](https://github.com/Yunyao-cyber/l10n-guard/blob/main/LICENSE)
+[![Live product](https://img.shields.io/badge/live-locale--preflight-9bd85b)](https://yunyao-cyber.github.io/locale-preflight/)
+[![Latest release](https://img.shields.io/github/v/release/Yunyao-cyber/locale-preflight)](https://github.com/Yunyao-cyber/locale-preflight/releases)
+[![License: MIT](https://img.shields.io/github/license/Yunyao-cyber/locale-preflight)](https://github.com/Yunyao-cyber/locale-preflight/blob/main/LICENSE)
 
 Catch broken translations before they ship.
 
-L10n Guard is a local-first web tool that compares source and target JSON locale files. It reports missing keys, extra keys, empty translations, placeholder mismatches, unchanged values, and suspicious length differences.
+Locale Preflight is a local-first web tool that compares source and target JSON locale files. It reports missing keys, extra keys, empty translations, placeholder mismatches, unchanged values, and suspicious length differences.
 
 The MVP runs entirely in the browser. Locale files are never uploaded.
 
-![L10n Guard report](screenshots/desktop-result.png)
+![Locale Preflight report](screenshots/desktop-result.png)
 
 ## Features
 
@@ -24,7 +24,7 @@ The MVP runs entirely in the browser. Locale files are never uploaded.
 - Markdown and JSON report export
 - Example dataset
 
-## When to use L10n Guard
+## When to use Locale Preflight
 
 Use it when you need a fast, local check between two JSON locale files and do
 not want to install a localization platform or upload interface strings.
@@ -37,7 +37,7 @@ It is a good fit for:
 - Adding a lightweight pull-request check to a small project
 
 For established enterprise localization programs, a mature TMS or a
-source-aware linter may be the better primary tool. L10n Guard is intentionally
+source-aware linter may be the better primary tool. Locale Preflight is intentionally
 narrow.
 
 ## Why not just ask an LLM?
@@ -50,7 +50,7 @@ questions such as:
 - Is the target value empty?
 - Does this JSON file still parse?
 
-These checks are repeatable, fast, and suitable for CI. L10n Guard does not
+These checks are repeatable, fast, and suitable for CI. Locale Preflight does not
 guess a translation for a missing value.
 
 ## Use in GitHub Actions
@@ -69,7 +69,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Yunyao-cyber/l10n-guard@v0.3.0
+      - uses: Yunyao-cyber/locale-preflight@v0.4.0
         with:
           source: locales/en.json
           target: locales/fr.json,locales/de.json,locales/ja.json

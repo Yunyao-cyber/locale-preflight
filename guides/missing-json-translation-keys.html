@@ -8,13 +8,13 @@
       content="Find missing, extra, and empty JSON translation keys before release with a repeatable localization QA workflow."
     />
     <title>How to find missing JSON translation keys</title>
-    <link rel="canonical" href="https://yunyao-cyber.github.io/l10n-guard/guides/missing-json-translation-keys.html" />
+    <link rel="canonical" href="https://yunyao-cyber.github.io/locale-preflight/guides/missing-json-translation-keys.html" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./guide.css" />
   </head>
   <body>
     <header class="shell">
-      <a class="brand" href="../"><span class="mark">LG</span><span>L10n Guard</span></a>
+      <a class="brand" href="../"><span class="mark">LP</span><span>Locale Preflight</span></a>
       <nav><a href="../#checker">Check your files</a><a href="../">Home</a></nav>
     </header>
     <main class="shell">
@@ -55,7 +55,7 @@
         Add the comparison to pull requests so missing keys are reported beside
         the change that introduced them.
       </p>
-      <pre><code>- uses: Yunyao-cyber/l10n-guard@v0.3.0
+      <pre><code>- uses: Yunyao-cyber/locale-preflight@v0.4.0
   with:
     source: locales/en.json
     target: locales/fr.json,locales/de.json,locales/ja.json</code></pre>
@@ -77,6 +77,6 @@
         <a class="button" href="../#checker">Check missing keys</a>
       </div>
     </main>
-    <footer><div class="shell">L10n Guard · Local-first localization QA</div></footer>
+    <footer><div class="shell">Locale Preflight · Local-first localization QA</div></footer>
   </body>
 </html>

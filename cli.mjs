@@ -47,7 +47,7 @@ Options:
   }
 
   if (!args.source || !args.target) {
-    console.error("L10n Guard: --source and --target are required.");
+    console.error("Locale Preflight: --source and --target are required.");
     return 2;
   }
 
@@ -57,7 +57,7 @@ Options:
     .map((item) => item.trim())
     .filter(Boolean);
   if (targetPaths.length === 0) {
-    console.error("L10n Guard: --target must include at least one path.");
+    console.error("Locale Preflight: --target must include at least one path.");
     return 2;
   }
 
@@ -100,7 +100,7 @@ Options:
         `[${targetPath}] [${issue.type}] ${issue.key} — ${issue.detail}`
       );
       const annotation = issue.severity === "error" ? "error" : "warning";
-      console.log(`::${annotation} title=L10n Guard::${message}`);
+      console.log(`::${annotation} title=Locale Preflight::${message}`);
     }
   }
 
@@ -129,7 +129,7 @@ function buildMultiTargetReport({ sourceName, results, generatedAt }) {
     0
   );
   const lines = [
-    "# L10n Guard multi-locale report",
+    "# Locale Preflight multi-locale report",
     "",
     `Source: \`${sourceName}\``,
     `Targets: ${results.length}`,
@@ -154,12 +154,12 @@ function buildMultiTargetReport({ sourceName, results, generatedAt }) {
       "",
       `## ${item.targetPath}`,
       "",
-      section.replace(/^# L10n Guard report\n\n/, "")
+      section.replace(/^# Locale Preflight report\n\n/, "")
     );
   }
 
   lines.push(
-    "> Generated locally by L10n Guard. No locale files were uploaded."
+    "> Generated locally by Locale Preflight. No locale files were uploaded."
   );
   return lines.join("\n");
 }
@@ -169,6 +169,6 @@ main()
     process.exitCode = exitCode;
   })
   .catch((error) => {
-    console.error(`L10n Guard: ${error.message}`);
+    console.error(`Locale Preflight: ${error.message}`);
     process.exitCode = 2;
   });

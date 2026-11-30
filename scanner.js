@@ -394,7 +394,7 @@ export function analyzeLocales(sourceInput, targetInput) {
 
 export function buildMarkdownReport({ sourceName, targetName, result, generatedAt }) {
   const lines = [
-    "# L10n Guard report",
+    "# Locale Preflight report",
     "",
     `Source: \`${sourceName}\``,
     `Target: \`${targetName}\``,
@@ -426,7 +426,7 @@ export function buildMarkdownReport({ sourceName, targetName, result, generatedA
 
   lines.push(
     "",
-    "> Generated locally by L10n Guard. No locale files were uploaded."
+    "> Generated locally by Locale Preflight. No locale files were uploaded."
   );
   return lines.join("\n");
 }

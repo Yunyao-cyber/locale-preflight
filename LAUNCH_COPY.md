@@ -1,4 +1,4 @@
-# L10n Guard launch copy
+# Locale Preflight launch copy
 
 ## GitHub metadata
 
@@ -12,7 +12,7 @@ Topics:
 
 ## GitHub release note
 
-**L10n Guard v0.1.0**
+**Locale Preflight v0.1.0**
 
 The first release is a browser-only localization checker for JSON locale files.
 
@@ -28,19 +28,19 @@ The tool works with flat or nested JSON, gives every file a release-readiness sc
 
 There is no account, backend, or upload endpoint. Locale files stay in the browser tab.
 
-Try it: https://yunyao-cyber.github.io/l10n-guard/
+Try it: https://yunyao-cyber.github.io/locale-preflight/
 
 ## Show HN
 
 Title:
 
-> Show HN: L10n Guard – Catch broken translations before they ship
+> Show HN: Locale Preflight – Catch broken translations before they ship
 
 Body:
 
 > I built a small local-first tool for a recurring release problem: the source locale gains a new string, but one translated locale does not. Sometimes the key is missing. Sometimes `{name}` becomes `%s`. Sometimes a translated button label is twice as long as the original.
 >
-> L10n Guard compares two JSON locale files in the browser and reports those issues with a release-readiness score. It supports flat and nested JSON, checks common placeholder formats, and produces Markdown or JSON reports.
+> Locale Preflight compares two JSON locale files in the browser and reports those issues with a release-readiness score. It supports flat and nested JSON, checks common placeholder formats, and produces Markdown or JSON reports.
 >
 > There is no upload endpoint or account. The files stay in the browser.
 >
@@ -56,11 +56,11 @@ Tagline:
 
 Description:
 
-> L10n Guard is a local-first localization QA tool for JSON locale files. Compare source and target translations, detect missing keys and broken placeholders, spot empty or unchanged values, and export a release-ready report. No signup, upload, or backend.
+> Locale Preflight is a local-first localization QA tool for JSON locale files. Compare source and target translations, detect missing keys and broken placeholders, spot empty or unchanged values, and export a release-ready report. No signup, upload, or backend.
 
 First comment:
 
-> I built L10n Guard after repeatedly seeing localization bugs that looked fine to a translator but broke the interface: mismatched placeholders, missing keys, and labels that expanded into the next component. This first version focuses on fast checks in the browser. If your team maintains locale files, I would love feedback on the checks that would make this useful inside your release workflow.
+> I built Locale Preflight after repeatedly seeing localization bugs that looked fine to a translator but broke the interface: mismatched placeholders, missing keys, and labels that expanded into the next component. This first version focuses on fast checks in the browser. If your team maintains locale files, I would love feedback on the checks that would make this useful inside your release workflow.
 
 ## Reddit guidance
 
@@ -78,7 +78,7 @@ Suggested first paragraph:
 
 Short version:
 
-> 做了个很小的开发者工具：把源语言和目标语言的 JSON 丢进去，检查漏翻 key、空翻译、占位符不一致、英文未替换、文本过长。所有处理都在浏览器本地完成，不上传文件。现在只支持 JSON，想先验证这种发布前检查是否真的有人需要：https://yunyao-cyber.github.io/l10n-guard/
+> 做了个很小的开发者工具：把源语言和目标语言的 JSON 丢进去，检查漏翻 key、空翻译、占位符不一致、英文未替换、文本过长。所有处理都在浏览器本地完成，不上传文件。现在只支持 JSON，想先验证这种发布前检查是否真的有人需要：https://yunyao-cyber.github.io/locale-preflight/
 
 Question version:
 

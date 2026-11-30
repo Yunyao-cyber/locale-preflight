@@ -225,7 +225,7 @@ async function copyReport() {
 function downloadReport() {
   if (!state.result) return;
   const payload = {
-    product: "L10n Guard",
+    product: "Locale Preflight",
     source: state.sourceName,
     target: state.targetName,
     generatedAt: state.generatedAt,
@@ -237,7 +237,7 @@ function downloadReport() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "l10n-guard-report.json";
+  link.download = "locale-preflight-report.json";
   link.click();
   URL.revokeObjectURL(url);
   showToast("JSON report downloaded");

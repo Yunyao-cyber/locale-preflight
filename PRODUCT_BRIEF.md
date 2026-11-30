@@ -1,4 +1,4 @@
-# L10n Guard — MVP Product Brief
+# Locale Preflight — MVP Product Brief
 
 ## One-line promise
 
@@ -6,7 +6,7 @@ Catch broken translations before they ship.
 
 ## Product
 
-L10n Guard is a local-first web tool that compares a source locale file with a translated locale file and reports issues that commonly ship as localization bugs.
+Locale Preflight is a local-first web tool that compares a source locale file with a translated locale file and reports issues that commonly ship as localization bugs.
 
 The MVP is a static website. Locale files stay in the browser and are never uploaded.
 
