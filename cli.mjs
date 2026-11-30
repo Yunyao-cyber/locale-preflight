@@ -40,7 +40,7 @@ async function main() {
 
 Options:
   --source <path>           Source locale JSON file
-  --target <path>           Target locale JSON file
+  --target <paths>          Target JSON paths, comma-separated
   --fail-on-warnings <bool> Exit non-zero for warnings (default: true)
   --report <path>           Optional Markdown report path`);
     return 0;
@@ -51,18 +51,38 @@ Options:
     return 2;
   }
 
-  const [sourceText, targetText] = await Promise.all([
-    fs.readFile(args.source, "utf8"),
-    fs.readFile(args.target, "utf8")
-  ]);
-  const result = analyzeLocales(sourceText, targetText);
+  const sourceText = await fs.readFile(args.source, "utf8");
+  const targetPaths = String(args.target)
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  if (targetPaths.length === 0) {
+    console.error("L10n Guard: --target must include at least one path.");
+    return 2;
+  }
+
   const generatedAt = new Date().toISOString();
-  const report = buildMarkdownReport({
-    sourceName: args.source,
-    targetName: args.target,
-    result,
-    generatedAt
-  });
+  const results = [];
+  for (const targetPath of targetPaths) {
+    const targetText = await fs.readFile(targetPath, "utf8");
+    results.push({
+      targetPath,
+      result: analyzeLocales(sourceText, targetText)
+    });
+  }
+  const report =
+    results.length === 1
+      ? buildMarkdownReport({
+          sourceName: args.source,
+          targetName: results[0].targetPath,
+          result: results[0].result,
+          generatedAt
+        })
+      : buildMultiTargetReport({
+          sourceName: args.source,
+          results,
+          generatedAt
+        });
 
   console.log(report);
 
@@ -74,21 +94,74 @@ Options:
     await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, `${report}\n`);
   }
 
-  for (const issue of result.issues) {
-    const message = escapeWorkflowCommand(
-      `[${issue.type}] ${issue.key} — ${issue.detail}`
-    );
-    const annotation = issue.severity === "error" ? "error" : "warning";
-    console.log(`::${annotation} title=L10n Guard::${message}`);
+  for (const { targetPath, result } of results) {
+    for (const issue of result.issues) {
+      const message = escapeWorkflowCommand(
+        `[${targetPath}] [${issue.type}] ${issue.key} — ${issue.detail}`
+      );
+      const annotation = issue.severity === "error" ? "error" : "warning";
+      console.log(`::${annotation} title=L10n Guard::${message}`);
+    }
   }
 
   const failOnWarnings = String(args["fail-on-warnings"] ?? "true") !== "false";
-  const errors = result.issues.filter((issue) => issue.severity === "error");
-  const warnings = result.issues.filter((issue) => issue.severity === "warning");
+  const errors = results.flatMap(({ result }) =>
+    result.issues.filter((issue) => issue.severity === "error")
+  );
+  const warnings = results.flatMap(({ result }) =>
+    result.issues.filter((issue) => issue.severity === "warning")
+  );
   if (errors.length > 0 || (failOnWarnings && warnings.length > 0)) {
     return 1;
   }
   return 0;
+}
+
+function buildMultiTargetReport({ sourceName, results, generatedAt }) {
+  const totalIssues = results.reduce(
+    (total, item) => total + item.result.issues.length,
+    0
+  );
+  const errors = results.reduce(
+    (total, item) =>
+      total +
+      item.result.issues.filter((issue) => issue.severity === "error").length,
+    0
+  );
+  const lines = [
+    "# L10n Guard multi-locale report",
+    "",
+    `Source: \`${sourceName}\``,
+    `Targets: ${results.length}`,
+    `Generated: ${generatedAt}`,
+    "",
+    `## Overall`,
+    "",
+    `- ${totalIssues} total issues`,
+    `- ${errors} blocking errors`,
+    ""
+  ];
+
+  for (const item of results) {
+    const section = buildMarkdownReport({
+      sourceName,
+      targetName: item.targetPath,
+      result: item.result,
+      generatedAt
+    });
+    lines.push(
+      "---",
+      "",
+      `## ${item.targetPath}`,
+      "",
+      section.replace(/^# L10n Guard report\n\n/, "")
+    );
+  }
+
+  lines.push(
+    "> Generated locally by L10n Guard. No locale files were uploaded."
+  );
+  return lines.join("\n");
 }
 
 main()

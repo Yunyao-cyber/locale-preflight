@@ -10,7 +10,7 @@ inputs:
     description: Path to the source locale JSON file.
     required: true
   target:
-    description: Path to the target locale JSON file.
+    description: Target locale JSON paths, comma-separated.
     required: true
   fail-on-warnings:
     description: Fail the action when warnings are found.

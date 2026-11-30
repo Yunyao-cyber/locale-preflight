@@ -41,3 +41,24 @@ test("CLI can allow warnings without allowing errors", () => {
   const result = run("zh-CN-broken.json", ["--fail-on-warnings", "false"]);
   assert.equal(result.status, 1);
 });
+
+test("CLI checks multiple comma-separated target locales", () => {
+  const result = spawnSync(
+    process.execPath,
+    [
+      CLI,
+      "--source",
+      path.join(FIXTURES, "en.json"),
+      "--target",
+      [
+        path.join(FIXTURES, "zh-CN-clean.json"),
+        path.join(FIXTURES, "zh-CN-broken.json")
+      ].join(",")
+    ],
+    { encoding: "utf8" }
+  );
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /multi-locale report/);
+  assert.match(result.stdout, /zh-CN-clean\.json/);
+  assert.match(result.stdout, /zh-CN-broken\.json/);
+});

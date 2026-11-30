@@ -40,10 +40,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Yunyao-cyber/l10n-guard@v0.2.1
+      - uses: Yunyao-cyber/l10n-guard@v0.3.0
         with:
           source: locales/en.json
-          target: locales/fr.json
+          target: locales/fr.json,locales/de.json,locales/ja.json
           fail-on-warnings: "true"
 ```
 
@@ -53,7 +53,7 @@ workflow annotations for detected issues.
 ## CLI
 
 ```bash
-node cli.mjs --source locales/en.json --target locales/fr.json
+node cli.mjs --source locales/en.json --target locales/fr.json,locales/de.json
 ```
 
 Use `--fail-on-warnings false` to fail only on missing keys, placeholder
