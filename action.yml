@@ -13,9 +13,9 @@ inputs:
     description: Target locale JSON paths, comma-separated.
     required: true
   fail-on-warnings:
-    description: Fail the action when warnings are found.
+    description: Fail the action when warnings are found. Errors always fail.
     required: false
-    default: "true"
+    default: "false"
 
 runs:
   using: composite

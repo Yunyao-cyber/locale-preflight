@@ -1,0 +1,8 @@
+{
+  "app": {
+    "title": "欢迎",
+    "greeting": "你好，{name}",
+    "save": "保存修改",
+    "empty": "No results"
+  }
+}

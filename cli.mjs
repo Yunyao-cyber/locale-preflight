@@ -42,7 +42,7 @@ async function main() {
 Options:
   --source <path>           Source locale JSON file
   --target <paths>          Target JSON paths, comma-separated
-  --fail-on-warnings <bool> Exit non-zero for warnings (default: true)
+  --fail-on-warnings <bool> Exit non-zero for warnings (default: false)
   --report <path>           Optional Markdown report path`);
     return 0;
   }
@@ -107,7 +107,7 @@ Options:
     }
   }
 
-  const failOnWarnings = String(args["fail-on-warnings"] ?? "true") !== "false";
+  const failOnWarnings = String(args["fail-on-warnings"] ?? "false") === "true";
   const errors = results.flatMap(({ result }) =>
     result.issues.filter((issue) => issue.severity === "error")
   );

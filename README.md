@@ -79,11 +79,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Yunyao-cyber/locale-preflight@v0.4.5
+      - uses: Yunyao-cyber/locale-preflight@v0.4.6
         with:
           source: locales/en.json
           target: locales/fr.json,locales/de.json,locales/ja.json
-          fail-on-warnings: "true"
+          fail-on-warnings: "false"
 ```
 
 The action writes a readable report to the workflow summary and adds inline
@@ -95,8 +95,10 @@ workflow annotations for detected issues.
 node cli.mjs --source locales/en.json --target locales/fr.json,locales/de.json
 ```
 
-Use `--fail-on-warnings false` to fail only on missing keys, placeholder
-mismatches, empty translations, and malformed HTML markup.
+Warnings are reported but do not block by default. Use
+`--fail-on-warnings true` when a team also wants length, identical-value, or
+balanced markup warnings to fail CI. Missing keys, placeholder mismatches,
+empty translations, and malformed HTML markup always fail.
 
 ## Run locally
 

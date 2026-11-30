@@ -42,6 +42,13 @@ test("CLI can allow warnings without allowing errors", () => {
   assert.equal(result.status, 1);
 });
 
+test("CLI reports warnings without blocking by default", () => {
+  const result = run("zh-CN-warning.json");
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /Value appears untranslated/);
+  assert.match(result.stdout, /::warning/);
+});
+
 test("CLI checks multiple comma-separated target locales", () => {
   const result = spawnSync(
     process.execPath,

@@ -67,15 +67,16 @@
       </p>
 
       <h2>Check rich-text locale files before merge</h2>
-      <pre><code>- uses: Yunyao-cyber/locale-preflight@v0.4.5
+      <pre><code>- uses: Yunyao-cyber/locale-preflight@v0.4.6
   with:
     source: locales/en.json
     target: locales/fr.json,locales/de.json
-    fail-on-warnings: "true"</code></pre>
+    fail-on-warnings: "false"</code></pre>
       <p>
         Locale Preflight treats unmatched markup as an error and balanced
-        emphasis changes as a warning. Leave <code>fail-on-warnings</code> on
-        when your team wants every markup difference reviewed.
+        emphasis changes as a warning. Leave <code>fail-on-warnings</code> off
+        for blocking errors only, or turn it on when your team wants every
+        markup difference reviewed.
       </p>
 
       <div class="cta">
