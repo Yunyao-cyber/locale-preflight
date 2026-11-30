@@ -311,7 +311,20 @@ function looksUntranslated(sourceValue, targetValue) {
   const source = String(sourceValue).trim();
   const target = String(targetValue).trim();
   if (!source || source !== target) return false;
-  return /[A-Za-z\u4e00-\u9fff]/.test(source) && source.replace(/[^\p{L}\p{N}]/gu, "").length >= 2;
+  const plain = source
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\{\{[\s\S]*?\}\}|\{[^{}]*\}/g, " ")
+    .replace(/%(?:\([^)]+\))?\d*\$?[sdif]/g, " ");
+  const words = plain.match(/\p{L}[\p{L}\p{M}\u2019'’-]*/gu) || [];
+  if (words.length < 2) return false;
+  if (words.every((word) => word === word.toUpperCase())) return false;
+  if (
+    /\b(?:v(?:ersion)?\s*)?\d+(?:\.\d+){1,3}\b/i.test(plain) &&
+    words.length <= 3
+  ) {
+    return false;
+  }
+  return true;
 }
 
 function suspiciousLength(sourceValue, targetValue) {

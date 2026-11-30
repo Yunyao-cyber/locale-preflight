@@ -28,7 +28,8 @@ Want pull-request checks?
 - Missing fallback plural forms are errors; other absent categories are warnings
 - Locale detection from either filenames or parent locale directories
 - Empty translation detection
-- Untranslated-value warnings
+- High-confidence untranslated-phrase warnings; single tokens, placeholder-only
+  values, and uppercase codes are ignored
 - UI-length risk warnings
 - Health score and issue filtering
 - Markdown and JSON report export
@@ -79,7 +80,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Yunyao-cyber/locale-preflight@v0.4.6
+      - uses: Yunyao-cyber/locale-preflight@v0.4.7
         with:
           source: locales/en.json
           target: locales/fr.json,locales/de.json,locales/ja.json

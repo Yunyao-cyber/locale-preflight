@@ -88,7 +88,7 @@ test("detects key, placeholder, empty, extra, and identical issues", () => {
   assert.equal(result.counts.missing, 1);
   assert.equal(result.counts.placeholders, 1);
   assert.equal(result.counts.empty, 1);
-  assert.equal(result.counts.other, 2);
+  assert.equal(result.counts.other, 1);
   assert.equal(result.summary.sourceKeys, 6);
   assert.equal(result.summary.targetKeys, 6);
   assert.notEqual(result.grade, "Ready to ship");
@@ -109,6 +109,30 @@ test("does not flag a target as empty when the source is intentionally empty", (
     { separator: "", title: "Titre" }
   );
   assert.equal(result.issues.length, 0);
+});
+
+test("only flags high-confidence untranslated phrases", () => {
+  const result = analyzeLocales(
+    {
+      phrase: "Save changes",
+      singleWord: "Status",
+      placeholderOnly: "{author} — {date}",
+      acronym: "PORTFOLIOST / OBSERVABILITY",
+      productVersion: "StepFi v1.0.0"
+    },
+    {
+      phrase: "Save changes",
+      singleWord: "Status",
+      placeholderOnly: "{author} — {date}",
+      acronym: "PORTFOLIOST / OBSERVABILITY",
+      productVersion: "StepFi v1.0.0"
+    }
+  );
+  const untranslated = result.issues.filter(
+    (issue) => issue.type === "identical_value"
+  );
+  assert.equal(untranslated.length, 1);
+  assert.equal(untranslated[0].key, "phrase");
 });
 
 test("detects locale codes from common locale filenames", () => {
