@@ -24,6 +24,7 @@ Want pull-request checks?
 - Brace, double-brace, printf, positional, and named placeholder checks
 - HTML tag and rich-text markup consistency checks
 - Locale-aware plural category checks using `Intl.PluralRules`
+- Missing fallback plural forms are errors; other absent categories are warnings
 - Locale detection from either filenames or parent locale directories
 - Empty translation detection
 - Untranslated-value warnings
@@ -77,7 +78,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Yunyao-cyber/locale-preflight@v0.4.3
+      - uses: Yunyao-cyber/locale-preflight@v0.4.4
         with:
           source: locales/en.json
           target: locales/fr.json,locales/de.json,locales/ja.json

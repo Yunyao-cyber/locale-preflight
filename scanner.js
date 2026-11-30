@@ -23,6 +23,7 @@ const PLACEHOLDER_PATTERNS = [
 
 const ISSUE_WEIGHTS = {
   missing_key: 10,
+  missing_plural: 2,
   placeholder_mismatch: 10,
   tag_mismatch: 8,
   empty_value: 5,
@@ -33,6 +34,7 @@ const ISSUE_WEIGHTS = {
 
 const ISSUE_CAPS = {
   missing_key: 50,
+  missing_plural: 20,
   placeholder_mismatch: 40,
   tag_mismatch: 30,
   empty_value: 20,
@@ -294,6 +296,7 @@ function severityFor(type) {
 function issueTitle(type) {
   return {
     missing_key: "Missing translation",
+    missing_plural: "Missing plural form",
     extra_key: "Extra translation",
     empty_value: "Empty translation",
     placeholder_mismatch: "Placeholder mismatch",
@@ -306,6 +309,7 @@ function issueTitle(type) {
 function issueDetail(issue) {
   const { type, source, target } = issue;
   if (type === "missing_key") return "The key exists in the source locale but not in the target locale.";
+  if (type === "missing_plural") return "The target locale does not provide this plural category.";
   if (type === "extra_key") return "The key exists in the target locale but not in the source locale.";
   if (type === "empty_value") return "The target value is empty.";
   if (type === "placeholder_mismatch") {
@@ -352,13 +356,17 @@ export function analyzeLocales(sourceInput, targetInput, options = {}) {
         if (targetSet.has(key)) continue;
         reportedMissing.add(key);
         issues.push({
-          type: "missing_key",
-          severity: severityFor("missing_key"),
+          type: "missing_plural",
+          severity: category === "other" ? "error" : "warning",
           key,
-          title: "Missing plural form",
+          title: issueTitle("missing_plural"),
           source: String(source[`${base}_other`] ?? source[`${base}_one`] ?? ""),
           target: "",
-          detail: `${options.targetLocale} requires the “${category}” plural category.`
+          detail:
+            `${options.targetLocale} requires the “${category}” plural category.` +
+            (category === "other"
+              ? " The fallback plural form is missing."
+              : " Other plural categories may still fall back safely.")
         });
       }
     }
@@ -506,7 +514,8 @@ export function analyzeLocales(sourceInput, targetInput, options = {}) {
   const deductions = {};
 
   for (const issue of issues) {
-    if (issue.type === "missing_key") counts.missing += 1;
+    if (issue.type === "missing_key" || issue.type === "missing_plural")
+      counts.missing += 1;
     else if (
       issue.type === "placeholder_mismatch" ||
       issue.type === "tag_mismatch"

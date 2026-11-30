@@ -144,6 +144,41 @@ test("uses target-language plural categories for plural keys", () => {
   const arabicResult = analyzeLocales(source, arabic, { targetLocale: "ar" });
   assert.equal(arabicResult.counts.missing, 0);
   assert.equal(arabicResult.counts.placeholders, 0);
+
+  const incompleteArabic = {
+    item_one: "عنصر واحد",
+    item_other: "{{count}} عنصر"
+  };
+  const partialResult = analyzeLocales(source, incompleteArabic, {
+    targetLocale: "ar"
+  });
+  assert.equal(
+    partialResult.issues.filter(
+      (issue) => issue.type === "missing_plural" && issue.severity === "warning"
+    ).length,
+    4
+  );
+  assert.equal(
+    partialResult.issues.filter(
+      (issue) => issue.type === "missing_plural" && issue.severity === "error"
+    ).length,
+    0
+  );
+
+  const withoutFallback = analyzeLocales(
+    source,
+    { item_one: "عنصر واحد" },
+    { targetLocale: "ar" }
+  );
+  assert.equal(
+    withoutFallback.issues.filter(
+      (issue) =>
+        issue.type === "missing_plural" &&
+        issue.key.endsWith("_other") &&
+        issue.severity === "error"
+    ).length,
+    1
+  );
 });
 
 test("detects missing and changed HTML markup", () => {
