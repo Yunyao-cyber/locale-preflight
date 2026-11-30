@@ -1,0 +1,8 @@
+{
+  "app": {
+    "title": "Welcome",
+    "greeting": "Hello, {name}",
+    "save": "Save changes",
+    "empty": "No results"
+  }
+}

@@ -20,6 +20,41 @@ The MVP runs entirely in the browser. Locale files are never uploaded.
 - Markdown and JSON report export
 - Example dataset
 
+## Use in GitHub Actions
+
+```yaml
+name: Locale checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  locales:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Yunyao-cyber/l10n-guard@v0.2.0
+        with:
+          source: locales/en.json
+          target: locales/fr.json
+          fail-on-warnings: "true"
+```
+
+The action writes a readable report to the workflow summary and adds inline
+workflow annotations for detected issues.
+
+## CLI
+
+```bash
+node cli.mjs --source locales/en.json --target locales/fr.json
+```
+
+Use `--fail-on-warnings false` to fail only on missing keys, placeholder
+mismatches, and empty translations.
+
 ## Run locally
 
 ```bash

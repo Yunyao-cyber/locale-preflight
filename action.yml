@@ -1,0 +1,29 @@
+name: L10n Guard
+description: Check JSON localization files for missing keys, broken placeholders, empty translations, and UI-length risks.
+author: Yunyao-cyber
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  source:
+    description: Path to the source locale JSON file.
+    required: true
+  target:
+    description: Path to the target locale JSON file.
+    required: true
+  fail-on-warnings:
+    description: Fail the action when warnings are found.
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Run L10n Guard
+      shell: bash
+      run: >-
+        node "${{ github.action_path }}/cli.mjs"
+        --source "${{ inputs.source }}"
+        --target "${{ inputs.target }}"
+        --fail-on-warnings "${{ inputs.fail-on-warnings }}"

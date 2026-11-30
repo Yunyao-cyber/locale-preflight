@@ -22,9 +22,9 @@ const PLACEHOLDER_PATTERNS = [
 ];
 
 const ISSUE_WEIGHTS = {
-  missing_key: 5,
-  placeholder_mismatch: 5,
-  empty_value: 3,
+  missing_key: 10,
+  placeholder_mismatch: 10,
+  empty_value: 5,
   extra_key: 1,
   identical_value: 1,
   long_value: 1
@@ -265,16 +265,23 @@ export function analyzeLocales(sourceInput, targetInput) {
   }
   score = Math.max(0, Math.min(100, score));
 
+  const hasErrors = issues.some((issue) => issue.severity === "error");
+  const grade =
+    hasErrors && score >= 75
+      ? "Needs attention"
+      : hasErrors
+        ? "High release risk"
+        : score >= 90
+          ? "Ready to ship"
+          : score >= 75
+            ? "Review recommended"
+            : score >= 50
+              ? "Needs attention"
+              : "High release risk";
+
   return {
     score,
-    grade:
-      score >= 90
-        ? "Ready to ship"
-        : score >= 75
-          ? "Review recommended"
-          : score >= 50
-            ? "Needs attention"
-            : "High release risk",
+    grade,
     scoreMessage:
       issues.length === 0
         ? "No supported localization issues were found. Run a final visual QA before release."

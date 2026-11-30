@@ -68,6 +68,7 @@ test("detects key, placeholder, empty, extra, and identical issues", () => {
   assert.equal(result.counts.other, 2);
   assert.equal(result.summary.sourceKeys, 6);
   assert.equal(result.summary.targetKeys, 6);
+  assert.notEqual(result.grade, "Ready to ship");
 });
 
 test("clean locale files receive a perfect score", () => {
