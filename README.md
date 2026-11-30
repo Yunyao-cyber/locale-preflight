@@ -96,6 +96,14 @@ workflow annotations for detected issues.
 node cli.mjs --source locales/en.json --target locales/fr.json,locales/de.json
 ```
 
+Run the release directly from GitHub without installing it from npm:
+
+```bash
+npx --yes github:Yunyao-cyber/locale-preflight#v0.4.7 \
+  --source locales/en.json \
+  --target locales/fr.json,locales/de.json
+```
+
 Warnings are reported but do not block by default. Use
 `--fail-on-warnings true` when a team also wants length, identical-value, or
 balanced markup warnings to fail CI. Missing keys, placeholder mismatches,
