@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#090d0b"/>
+      <stop offset="1" stop-color="#141d16"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#172219"/>
+      <stop offset="1" stop-color="#0c120e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1050" cy="70" r="230" fill="#b9f66b" opacity=".06"/>
+  <rect x="72" y="58" width="40" height="40" rx="11" fill="#b9f66b"/>
+  <text x="92" y="85" text-anchor="middle" fill="#14200f" font-size="15" font-weight="800" font-family="ui-monospace,Menlo,monospace">LP</text>
+  <text x="128" y="85" fill="#f2f5f1" font-size="20" font-weight="700" font-family="Inter,-apple-system,BlinkMacSystemFont,sans-serif">Locale Preflight</text>
+  <text x="72" y="178" fill="#b9f66b" font-size="13" font-weight="700" letter-spacing="3" font-family="ui-monospace,Menlo,monospace">LOCALIZATION QA FOR DEVELOPERS</text>
+  <text x="72" y="245" fill="#f2f5f1" font-size="56" font-weight="650" letter-spacing="-3" font-family="Inter,-apple-system,BlinkMacSystemFont,sans-serif">Catch broken</text>
+  <text x="72" y="307" fill="#f2f5f1" font-size="56" font-weight="650" letter-spacing="-3" font-family="Inter,-apple-system,BlinkMacSystemFont,sans-serif">translations before</text>
+  <text x="72" y="369" fill="#f2f5f1" font-size="56" font-weight="650" letter-spacing="-3" font-family="Inter,-apple-system,BlinkMacSystemFont,sans-serif">they ship.</text>
+  <text x="74" y="423" fill="#9ba79e" font-size="18" font-family="Inter,-apple-system,BlinkMacSystemFont,sans-serif">Compare JSON locale files locally. No signup. No uploads.</text>
+  <g transform="translate(690 125)">
+    <rect width="430" height="355" rx="22" fill="url(#card)" stroke="#344239"/>
+    <circle cx="30" cy="29" r="5" fill="#47564b"/>
+    <circle cx="48" cy="29" r="5" fill="#47564b"/>
+    <circle cx="66" cy="29" r="5" fill="#47564b"/>
+    <text x="386" y="34" text-anchor="end" fill="#b9f66b" font-size="12" font-family="ui-monospace,Menlo,monospace">83 / 100</text>
+    <path d="M0 58 H430" stroke="#2a352d"/>
+    <text x="26" y="92" fill="#b9f66b" font-size="12" font-family="ui-monospace,Menlo,monospace">$ check en.json → fr.json</text>
+    <text x="26" y="124" fill="#768178" font-size="11" font-family="ui-monospace,Menlo,monospace">Checking 248 interface strings…</text>
+    <path d="M26 146 H404" stroke="#263029"/>
+    <rect x="26" y="170" width="52" height="20" rx="5" fill="#ff6f5e" opacity=".14"/>
+    <text x="52" y="184" text-anchor="middle" fill="#ff8c7c" font-size="9" font-weight="700" font-family="ui-monospace,Menlo,monospace">ERROR</text>
+    <text x="90" y="184" fill="#e5ebe6" font-size="11" font-family="ui-monospace,Menlo,monospace">app.greeting</text>
+    <text x="90" y="204" fill="#748078" font-size="10" font-family="ui-monospace,Menlo,monospace">{name} → {user}</text>
+    <rect x="26" y="232" width="52" height="20" rx="5" fill="#f2c56d" opacity=".12"/>
+    <text x="52" y="246" text-anchor="middle" fill="#f2c56d" font-size="9" font-weight="700" font-family="ui-monospace,Menlo,monospace">WARN</text>
+    <text x="90" y="246" fill="#e5ebe6" font-size="11" font-family="ui-monospace,Menlo,monospace">billing.emptyState</text>
+    <text x="90" y="266" fill="#748078" font-size="10" font-family="ui-monospace,Menlo,monospace">Translation is empty.</text>
+    <rect x="26" y="294" width="52" height="20" rx="5" fill="#f2c56d" opacity=".12"/>
+    <text x="52" y="308" text-anchor="middle" fill="#f2c56d" font-size="9" font-weight="700" font-family="ui-monospace,Menlo,monospace">WARN</text>
+    <text x="90" y="308" fill="#e5ebe6" font-size="11" font-family="ui-monospace,Menlo,monospace">nav.settings</text>
+    <text x="90" y="328" fill="#748078" font-size="10" font-family="ui-monospace,Menlo,monospace">Missing in target locale.</text>
+    <path d="M26 348 H404" stroke="#263029"/>
+    <text x="26" y="374" fill="#88d9a7" font-size="11" font-family="ui-monospace,Menlo,monospace">7 issues found · report ready</text>
+  </g>
+  <text x="72" y="548" fill="#8e9a91" font-size="15" font-family="Inter,-apple-system,BlinkMacSystemFont,sans-serif">JSON · ICU placeholders · GitHub Action</text>
+  <rect x="72" y="566" width="190" height="3" rx="1.5" fill="#b9f66b"/>
+</svg>

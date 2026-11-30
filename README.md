@@ -10,7 +10,7 @@ Locale Preflight is a local-first web tool that compares source and target JSON 
 
 The MVP runs entirely in the browser. Locale files are never uploaded.
 
-![Locale Preflight report](screenshots/desktop-result.png)
+![Locale Preflight](assets/social-preview.png)
 
 ## Features
 
