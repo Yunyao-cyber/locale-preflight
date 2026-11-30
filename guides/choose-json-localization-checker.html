@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Compare Locale Preflight, Locale Guard, Lingual i18n-check, and JSON Translate Check Action by setup, formats, CI, and workflow fit."
+    />
+    <title>How to choose a JSON localization checker</title>
+    <link rel="canonical" href="https://yunyao-cyber.github.io/locale-preflight/guides/choose-json-localization-checker.html" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./guide.css" />
+  </head>
+  <body>
+    <header class="shell">
+      <a class="brand" href="../"><span class="mark">LP</span><span>Locale Preflight</span></a>
+      <nav><a href="../#checker">Check your files</a><a href="../">Home</a></nav>
+    </header>
+    <main class="shell">
+      <p class="eyebrow">LOCALIZATION TOOL SELECTION</p>
+      <h1>Choose the localization checker that fits your workflow.</h1>
+      <p class="lede">
+        Several mature tools catch missing keys and broken placeholders.
+        Locale Preflight is deliberately narrow: a private browser check plus a
+        lightweight CLI and GitHub Action for JSON catalogs.
+      </p>
+
+      <h2>Short version</h2>
+      <ul>
+        <li>Use <a href="#locale-preflight">Locale Preflight</a> for a quick local check of two or more JSON locale files.</li>
+        <li>Use <a href="#locale-guard">Locale Guard</a> when you need framework-aware CI checks across several catalog formats.</li>
+        <li>Use <a href="#lingual">Lingual i18n-check</a> when unused and undefined source-code keys are part of the same workflow.</li>
+        <li>Use <a href="#json-action">JSON Translate Check Action</a> if you only need a small pull-request key check.</li>
+      </ul>
+
+      <h2>Comparison</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tool</th>
+              <th>Strongest fit</th>
+              <th>Zero-install browser use</th>
+              <th>Broader CI / framework support</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Locale Preflight</td>
+              <td>Private JSON preflight</td>
+              <td>Yes</td>
+              <td>Focused</td>
+            </tr>
+            <tr>
+              <td>Locale Guard</td>
+              <td>Framework-aware CI</td>
+              <td>No</td>
+              <td>Greater</td>
+            </tr>
+            <tr>
+              <td>Lingual i18n-check</td>
+              <td>Catalog plus source-code checks</td>
+              <td>No</td>
+              <td>Greater</td>
+            </tr>
+            <tr>
+              <td>JSON Translate Check Action</td>
+              <td>Minimal pull-request key check</td>
+              <td>No</td>
+              <td>Narrow</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="locale-preflight">Locale Preflight</h2>
+      <p>
+        Locale Preflight loads locale files only in the browser and reports
+        missing keys, placeholder and markup errors, empty values, locale-aware
+        plural gaps, and high-confidence untranslated phrases. It also ships a
+        dependency-free CLI and composite GitHub Action limited to JSON.
+      </p>
+      <p>
+        Choose it when fast evaluation and keeping proprietary interface text
+        local matter more than broad format coverage.
+      </p>
+
+      <h2 id="locale-guard">Locale Guard</h2>
+      <p>
+        Locale Guard offers broader framework-specific parsing and CI
+        integration, including ecosystems such as vue-i18n, Nuxt, next-intl,
+        react-intl, i18next, Rails, JSON, and YAML. Its ecosystem reach is
+        substantially greater. Choose it when framework awareness and mature CI
+        integrations are the primary requirements.
+      </p>
+
+      <h2 id="lingual">Lingual i18n-check</h2>
+      <p>
+        Lingual i18n-check is a strong choice when you need to combine locale
+        catalog validation with unused or undefined key inspection in source
+        code. It covers more formats than Locale Preflight.
+      </p>
+
+      <h2 id="json-action">JSON Translate Check Action</h2>
+      <p>
+        JSON Translate Check Action focuses directly on JSON key and placeholder
+        changes in pull requests. It is a sensible choice when that narrow CI
+        check is the entire requirement and browser use is unnecessary.
+      </p>
+
+      <div class="callout">
+        <strong>Scope note:</strong> competitor capabilities were reviewed on
+        2026-11-30. Check each project’s current documentation before selecting
+        a long-term dependency.
+      </div>
+
+      <div class="cta">
+        <p>Need a quick private JSON check without installing another platform?</p>
+        <a class="button" href="../#checker">Run Locale Preflight</a>
+      </div>
+    </main>
+    <footer><div class="shell">Locale Preflight · Local-first localization QA</div></footer>
+  </body>
+</html>
