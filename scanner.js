@@ -45,6 +45,10 @@ const ISSUE_CAPS = {
 
 const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
 
+function escapePathSegment(segment) {
+  return String(segment).replace(/\\/g, "\\\\").replace(/\./g, "\\.");
+}
+
 export function flattenObject(input, prefix = "", output = {}, depth = 0) {
   if (depth > 50) {
     throw new Error("Locale nesting is deeper than 50 levels.");
@@ -67,7 +71,8 @@ export function flattenObject(input, prefix = "", output = {}, depth = 0) {
   }
 
   for (const [key, value] of Object.entries(input)) {
-    const nextKey = prefix ? `${prefix}.${key}` : key;
+    const segment = escapePathSegment(key);
+    const nextKey = prefix ? `${prefix}.${segment}` : segment;
     if (value !== null && typeof value === "object") {
       flattenObject(value, nextKey, output, depth + 1);
     } else {

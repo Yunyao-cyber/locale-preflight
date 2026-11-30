@@ -20,6 +20,8 @@ Want pull-request checks?
 ## Features
 
 - Flat and nested JSON support
+- Literal dotted keys are escaped (`\\.`) in reports so they cannot collide
+  with nested object paths
 - Missing and extra key detection
 - Brace, double-brace, printf, positional, and named placeholder checks
 - HTML tag and rich-text markup checks; structural breakage is an error and
@@ -80,7 +82,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Yunyao-cyber/locale-preflight@v0.4.7
+      - uses: Yunyao-cyber/locale-preflight@v0.4.8
         with:
           source: locales/en.json
           target: locales/fr.json,locales/de.json,locales/ja.json
@@ -99,7 +101,7 @@ node cli.mjs --source locales/en.json --target locales/fr.json,locales/de.json
 Run the release directly from GitHub without installing it from npm:
 
 ```bash
-npx --yes github:Yunyao-cyber/locale-preflight#v0.4.7 \
+npx --yes github:Yunyao-cyber/locale-preflight#v0.4.8 \
   --source locales/en.json \
   --target locales/fr.json,locales/de.json
 ```

@@ -42,6 +42,26 @@ test("flattens nested objects and arrays", () => {
   });
 });
 
+test("distinguishes literal dotted keys from nested paths", () => {
+  assert.deepEqual(
+    flattenObject({ auth: { "login.title": "Sign in" } }),
+    { "auth.login\\.title": "Sign in" }
+  );
+  assert.deepEqual(
+    flattenObject({ auth: { login: { title: "Sign in" } } }),
+    { "auth.login.title": "Sign in" }
+  );
+
+  const result = analyzeLocales(
+    { auth: { "login.title": "Sign in" } },
+    { auth: { login: { title: "Se connecter" } } }
+  );
+  assert.equal(result.score, 89);
+  assert.equal(result.counts.missing, 1);
+  assert.equal(result.counts.other, 1);
+  assert.notEqual(result.grade, "Ready to ship");
+});
+
 test("rejects invalid JSON root", () => {
   assert.throws(() => parseLocale("[]", "target"), /root value must be a JSON object/);
   assert.throws(() => parseLocale("{", "source"), /source:/);
