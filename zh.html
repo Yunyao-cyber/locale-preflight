@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="在浏览器本地检查 JSON 多语言文件：发现缺失翻译、占位符错误、空翻译、复数问题和界面文案风险。"
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0f0c" />
+    <title>Locale Preflight — 发布前检查损坏的翻译</title>
+    <link rel="canonical" href="https://yunyao-cyber.github.io/locale-preflight/zh.html" />
+    <link rel="alternate" hreflang="en" href="https://yunyao-cyber.github.io/locale-preflight/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://yunyao-cyber.github.io/locale-preflight/zh.html" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="site-noise" aria-hidden="true"></div>
+    <header class="site-header">
+      <a class="brand" href="./zh.html" aria-label="Locale Preflight 中文首页">
+        <span class="brand-mark" aria-hidden="true">LP</span>
+        <span>Locale Preflight</span>
+      </a>
+      <nav aria-label="主导航">
+        <a href="#checker">检查器</a>
+        <a href="#checks">检查项</a>
+        <a class="language-link" href="./">English</a>
+        <a href="https://github.com/Yunyao-cyber/locale-preflight" target="_blank" rel="noreferrer">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="status-badge">
+            <span class="status-light" aria-hidden="true"></span>
+            本地运行 · 不上传文件
+          </div>
+          <p class="kicker">面向开发者的本地化发布检查</p>
+          <h1>上线前发现<em>损坏的</em>翻译。</h1>
+          <p class="hero-description">
+            在浏览器中比较两个 JSON 多语言文件，快速发现缺失键、占位符错误、
+            空翻译、复数问题和界面文案长度风险。
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#checker">免费检查</a>
+            <button class="button button-secondary" id="heroSampleButton" type="button">
+              查看示例报告
+            </button>
+            <a
+              class="button button-ghost"
+              href="https://github.com/Yunyao-cyber/locale-preflight#use-in-github-actions"
+              target="_blank"
+              rel="noreferrer"
+            >
+              接入 CI
+            </a>
+          </div>
+          <div class="trust-line">
+            <span>无需注册</span>
+            <span>无需服务器</span>
+            <span>开源</span>
+          </div>
+        </div>
+
+        <div class="terminal-card" aria-label="示例检查结果">
+          <div class="terminal-top">
+            <span class="terminal-dots"><i></i><i></i><i></i></span>
+            <span>locale-preflight / 第 42 次发布</span>
+            <span class="terminal-score">86</span>
+          </div>
+          <div class="terminal-body">
+            <p><span class="prompt">$</span> 检查 en.json → fr.json</p>
+            <p class="terminal-muted">正在检查 248 条界面文案…</p>
+            <div class="terminal-rule"></div>
+            <p><span class="tag tag-error">错误</span> app.greeting</p>
+            <p class="terminal-detail">占位符不一致：<code>{name}</code> → <code>{user}</code></p>
+            <p><span class="tag tag-warn">警告</span> billing.emptyState</p>
+            <p class="terminal-detail">目标翻译为空。</p>
+            <p><span class="tag tag-warn">警告</span> nav.settings</p>
+            <p class="terminal-detail">源语言有该键，目标语言没有。</p>
+            <div class="terminal-rule"></div>
+            <p class="terminal-summary">发现 3 个问题 · 报告已生成</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="checker-section" id="checker">
+        <div class="section-heading">
+          <div>
+            <p class="kicker">快速检查</p>
+            <h2>看看下一次发布藏着什么问题。</h2>
+          </div>
+          <p>在下方拖入或粘贴 JSON 文件。所有内容只在这个页面中处理。</p>
+        </div>
+
+        <div class="workspace">
+          <div class="input-grid">
+            <article class="file-panel" data-drop-target="source">
+              <div class="file-panel-head">
+                <div>
+                  <span class="file-label">源语言文件</span>
+                  <h3 id="sourcePanelTitle">en.json</h3>
+                </div>
+                <label class="file-button">
+                  选择文件
+                  <input id="sourceFile" type="file" accept=".json,application/json" />
+                </label>
+              </div>
+              <textarea
+                id="sourceInput"
+                spellcheck="false"
+                aria-label="源语言 JSON"
+                placeholder='在这里粘贴源语言 JSON…&#10;&#10;{"app":{"title":"Welcome"}}'
+              ></textarea>
+              <div class="file-meta">
+                <span id="sourceMeta">未加载文件</span>
+                <span>JSON</span>
+              </div>
+            </article>
+
+            <article class="file-panel" data-drop-target="target">
+              <div class="file-panel-head">
+                <div>
+                  <span class="file-label">目标语言文件</span>
+                  <h3 id="targetPanelTitle">zh-CN.json</h3>
+                </div>
+                <label class="file-button">
+                  选择文件
+                  <input id="targetFile" type="file" accept=".json,application/json" />
+                </label>
+              </div>
+              <textarea
+                id="targetInput"
+                spellcheck="false"
+                aria-label="目标语言 JSON"
+                placeholder='在这里粘贴翻译后的 JSON…&#10;&#10;{"app":{"title":"欢迎"}}'
+              ></textarea>
+              <div class="file-meta">
+                <span id="targetMeta">未加载文件</span>
+                <select id="targetLocaleSelect" aria-label="目标语言">
+                  <option value="auto">自动识别语言</option>
+                  <option value="en">英语</option>
+                  <option value="de">德语</option>
+                  <option value="fr">法语</option>
+                  <option value="es">西班牙语</option>
+                  <option value="pt-BR">葡萄牙语（巴西）</option>
+                  <option value="ja">日语</option>
+                  <option value="ko">韩语</option>
+                  <option value="zh">简体中文</option>
+                  <option value="zh-TW">繁体中文</option>
+                  <option value="ar">阿拉伯语</option>
+                </select>
+                <span>JSON</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="action-bar">
+            <div class="action-copy">
+              <strong>文件不会离开这个页面。</strong>
+              <span>文件仅通过浏览器内的 JavaScript 解析。</span>
+            </div>
+            <div class="action-buttons">
+              <button class="button button-ghost" id="clearButton" type="button">清空</button>
+              <button class="button button-secondary" id="sampleButton" type="button">加载示例</button>
+              <button class="button button-primary" id="runButton" type="button">
+                开始检查 <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="error-banner" id="errorBanner" role="alert" hidden></div>
+        </div>
+
+        <section class="results" id="results" aria-live="polite" hidden>
+          <div class="results-head">
+            <div>
+              <p class="kicker">发布准备度</p>
+              <h2 id="resultTitle">检查完成</h2>
+            </div>
+            <div class="result-actions">
+              <button class="button button-secondary" id="copyReportButton" type="button">复制报告</button>
+              <button class="button button-ghost" id="downloadButton" type="button">下载 JSON</button>
+              <a
+                class="button button-ghost"
+                href="https://github.com/Yunyao-cyber/locale-preflight/issues/new?title=Feedback%3A%20"
+                target="_blank"
+                rel="noreferrer"
+              >
+                反馈问题
+              </a>
+            </div>
+          </div>
+
+          <div class="result-overview">
+            <div class="score-card">
+              <div class="score-ring" id="scoreRing">
+                <span id="scoreValue">0</span>
+                <small>/ 100</small>
+              </div>
+              <div>
+                <span class="score-label" id="scoreLabel">运行检查</span>
+                <p id="scoreMessage">本地化检查结果会显示在这里。</p>
+              </div>
+            </div>
+            <div class="metric-grid">
+              <article><span>缺失</span><strong id="missingCount">0</strong></article>
+              <article><span>占位符</span><strong id="placeholderCount">0</strong></article>
+              <article><span>空翻译</span><strong id="emptyCount">0</strong></article>
+              <article><span>其他</span><strong id="otherCount">0</strong></article>
+            </div>
+          </div>
+
+          <div class="issues-panel">
+            <div class="issues-toolbar">
+              <div>
+                <h3>问题</h3>
+                <span id="issueSummary">0 个问题</span>
+              </div>
+              <div class="filter-group" id="filterGroup" aria-label="筛选问题">
+                <button class="filter-button active" type="button" data-filter="all">全部</button>
+                <button class="filter-button" type="button" data-filter="error">错误</button>
+                <button class="filter-button" type="button" data-filter="warning">警告</button>
+              </div>
+            </div>
+            <div class="issue-list" id="issueList"></div>
+          </div>
+        </section>
+      </section>
+
+      <section class="checks-section" id="checks">
+        <div class="section-heading compact">
+          <div>
+            <p class="kicker">为发布日准备</p>
+            <h2>六项检查，不靠猜测翻译。</h2>
+          </div>
+        </div>
+        <div class="check-grid">
+          <article><span class="check-number">01</span><h3>缺失键</h3><p>找出源语言中存在、但目标语言没有的文案。</p></article>
+          <article><span class="check-number">02</span><h3>占位符错误</h3><p>发现 {name}、%s、printf 风格和富文本标签问题。</p></article>
+          <article><span class="check-number">03</span><h3>空翻译</h3><p>找出会在线上显示为空白的目标语言值。</p></article>
+          <article><span class="check-number">04</span><h3>多余键</h3><p>清理源语言中已经删除、目标语言仍然保留的键。</p></article>
+          <article><span class="check-number">05</span><h3>疑似未翻译</h3><p>标记仍然与源语言完全相同的完整句子。</p></article>
+          <article><span class="check-number">06</span><h3>文案长度风险</h3><p>在长翻译撑坏按钮或提示框之前发现问题。</p></article>
+        </div>
+      </section>
+
+      <section class="privacy-section">
+        <div>
+          <p class="kicker">默认保护隐私</p>
+          <h2>翻译文件不需要上传到任何服务器。</h2>
+        </div>
+        <p>
+          Locale Preflight 是静态浏览器工具。你加载的文件只在这个标签页中处理，
+          没有账号、上传接口或数据库。
+        </p>
+      </section>
+
+      <section class="interest-section">
+        <div>
+          <p class="kicker">GITHUB ACTION</p>
+          <h2>每次 Pull Request 都自动检查。</h2>
+        </div>
+        <div>
+          <p>免费的 GitHub Action 已支持 JSON 语言文件，也可以申请托管 CI 测试。</p>
+          <div class="interest-actions">
+            <a
+              class="button button-primary"
+              href="https://github.com/Yunyao-cyber/locale-preflight#use-in-github-actions"
+              target="_blank"
+              rel="noreferrer"
+            >
+              使用 GitHub Action
+            </a>
+            <a
+              class="button button-secondary"
+              href="https://github.com/Yunyao-cyber/locale-preflight/issues/new?template=ci_interest.yml"
+              target="_blank"
+              rel="noreferrer"
+            >
+              申请托管 CI
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">LP</span>
+        <span>Locale Preflight</span>
+      </div>
+      <p>为多语言产品团队打造。</p>
+      <div>
+        <a href="./guides/placeholder-mismatch.html">占位符指南</a>
+        <a href="./guides/missing-json-translation-keys.html">缺失键指南</a>
+        <a href="./guides/i18next-plural-categories.html">复数指南</a>
+        <a href="./guides/html-tag-mismatch-translations.html">富文本指南</a>
+        <a href="./guides/empty-translation-values-ci.html">空值指南</a>
+        <a href="./guides/choose-json-localization-checker.html">工具对比</a>
+        <a href="https://github.com/Yunyao-cyber/locale-preflight/issues" target="_blank" rel="noreferrer">反馈</a>
+        <a href="https://github.com/Yunyao-cyber/locale-preflight" target="_blank" rel="noreferrer">源码</a>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>

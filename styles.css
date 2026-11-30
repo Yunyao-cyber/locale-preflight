@@ -1016,6 +1016,10 @@ footer > div:last-child {
     display: none;
   }
 
+  .site-header nav a.language-link {
+    display: inline;
+  }
+
   .hero {
     min-height: auto;
     gap: 40px;

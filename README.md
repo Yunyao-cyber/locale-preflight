@@ -17,6 +17,16 @@ The MVP runs entirely in the browser. Locale files are never uploaded.
 Want pull-request checks?
 [Request CI beta](https://github.com/Yunyao-cyber/locale-preflight/issues/new?template=ci_interest.yml).
 
+## 中文快速开始
+
+打开[中文检查器](https://yunyao-cyber.github.io/locale-preflight/zh.html?demo=1#checker)：
+
+1. 在左侧加载或粘贴源语言 JSON，例如 `en.json`。
+2. 在右侧加载或粘贴目标语言 JSON，例如 `zh-CN.json`。
+3. 选择目标语言；不确定时可使用“自动识别语言”。
+4. 点击“开始检查”，查看缺失翻译、占位符、空值、复数和 HTML 标签问题。
+5. 文件和检查结果只保留在当前浏览器页面中。
+
 ## Features
 
 - Flat and nested JSON support
@@ -82,7 +92,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Yunyao-cyber/locale-preflight@v0.4.11
+      - uses: Yunyao-cyber/locale-preflight@v0.4.12
         with:
           source: locales/en.json
           target: locales/fr.json,locales/de.json,locales/ja.json
@@ -101,7 +111,7 @@ node cli.mjs --source locales/en.json --target locales/fr.json,locales/de.json
 Run the release directly from GitHub without installing it from npm:
 
 ```bash
-npx --yes github:Yunyao-cyber/locale-preflight#v0.4.11 \
+npx --yes github:Yunyao-cyber/locale-preflight#v0.4.12 \
   --source locales/en.json \
   --target locales/fr.json,locales/de.json
 ```
