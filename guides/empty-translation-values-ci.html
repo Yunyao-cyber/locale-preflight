@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Learn why an empty translated value can pass key-parity checks and how to detect empty non-English strings before release."
+    />
+    <title>Why empty translations pass CI—and how to catch them</title>
+    <link rel="canonical" href="https://yunyao-cyber.github.io/locale-preflight/guides/empty-translation-values-ci.html" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./guide.css" />
+  </head>
+  <body>
+    <header class="shell">
+      <a class="brand" href="../"><span class="mark">LP</span><span>Locale Preflight</span></a>
+      <nav><a href="../#checker">Check your files</a><a href="../">Home</a></nav>
+    </header>
+    <main class="shell">
+      <p class="eyebrow">LOCALIZATION CONTINUOUS INTEGRATION</p>
+      <h1>Your translation check passed because the empty string had a key.</h1>
+      <p class="lede">
+        Key-parity tests answer one question: does the key exist? They do not
+        prove that the translated value is usable. An empty string can still
+        produce a blank button, heading, error, or accessibility label.
+      </p>
+
+      <h2>The failure hidden by a key check</h2>
+      <p>The English source contains a real sentence:</p>
+      <pre><code>{
+  "settings": {
+    "save": "Save changes"
+  }
+}</code></pre>
+      <p>The target file contains the same key with no value:</p>
+      <pre><code>{
+  "settings": {
+    "save": ""
+  }
+}</code></pre>
+      <p>
+        A parity checker sees the key in both files and reports complete
+        coverage. Depending on the i18n runtime, users may then see a blank
+        label, English fallback, or the raw key.
+      </p>
+
+      <div class="callout">
+        <strong>Key coverage is not value coverage.</strong> Check key presence,
+        value presence, placeholders, and plural categories separately.
+      </div>
+
+      <h2>What a useful empty-value rule should do</h2>
+      <ul>
+        <li>Fail when the source value is non-empty and the target value is empty.</li>
+        <li>Allow intentionally empty source values when that behavior is part of the product.</li>
+        <li>Report the exact key and locale rather than only a completion percentage.</li>
+        <li>Keep empty-value errors separate from untranslated-copy warnings.</li>
+      </ul>
+
+      <h2>Add the check before merge</h2>
+      <pre><code>- uses: Yunyao-cyber/locale-preflight@v0.4.6
+  with:
+    source: locales/en.json
+    target: locales/fr.json,locales/de.json,locales/ja.json
+    fail-on-warnings: "false"</code></pre>
+      <p>
+        Locale Preflight treats an empty target value as an error when its
+        source is non-empty. Other warnings remain visible without failing the
+        build unless the team opts into strict warning mode.
+      </p>
+
+      <div class="cta">
+        <p>Compare two JSON locale files locally and inspect every empty value.</p>
+        <a class="button" href="../#checker">Check empty translations</a>
+      </div>
+    </main>
+    <footer><div class="shell">Locale Preflight · Local-first localization QA</div></footer>
+  </body>
+</html>
