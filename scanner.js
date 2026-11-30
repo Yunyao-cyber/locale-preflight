@@ -24,6 +24,7 @@ const PLACEHOLDER_PATTERNS = [
 const ISSUE_WEIGHTS = {
   missing_key: 10,
   placeholder_mismatch: 10,
+  tag_mismatch: 8,
   empty_value: 5,
   extra_key: 1,
   identical_value: 1,
@@ -33,6 +34,7 @@ const ISSUE_WEIGHTS = {
 const ISSUE_CAPS = {
   missing_key: 50,
   placeholder_mismatch: 40,
+  tag_mismatch: 30,
   empty_value: 20,
   extra_key: 10,
   identical_value: 10,
@@ -144,6 +146,22 @@ export function extractPlaceholders(value) {
   return [...placeholders].sort();
 }
 
+export function extractMarkup(value) {
+  const tags = [];
+  for (const match of String(value ?? "").matchAll(
+    /<\/?([A-Za-z][A-Za-z0-9:_-]*)(?:\s[^<>]*?)?\/?>/g
+  )) {
+    const raw = match[0].replace(/\s+/g, " ").toLowerCase();
+    const closing = raw.startsWith("</");
+    const selfClosing = raw.endsWith("/>");
+    const name = match[1].toLowerCase();
+    tags.push(
+      closing ? `</${name}>` : selfClosing ? `<${name}/>` : `<${name}>`
+    );
+  }
+  return tags.sort();
+}
+
 function findClosingBrace(text, start) {
   let depth = 1;
   for (let index = start + 1; index < text.length; index += 1) {
@@ -243,7 +261,12 @@ function suspiciousLength(sourceValue, targetValue) {
 }
 
 function severityFor(type) {
-  return ["missing_key", "placeholder_mismatch", "empty_value"].includes(type)
+  return [
+    "missing_key",
+    "placeholder_mismatch",
+    "tag_mismatch",
+    "empty_value"
+  ].includes(type)
     ? "error"
     : "warning";
 }
@@ -254,6 +277,7 @@ function issueTitle(type) {
     extra_key: "Extra translation",
     empty_value: "Empty translation",
     placeholder_mismatch: "Placeholder mismatch",
+  tag_mismatch: "HTML tag mismatch",
     identical_value: "Value appears untranslated",
     long_value: "Translation may be too long"
   }[type];
@@ -267,6 +291,11 @@ function issueDetail(issue) {
   if (type === "placeholder_mismatch") {
     const left = issue.sourcePlaceholders?.join(", ") || "none";
     const right = issue.targetPlaceholders?.join(", ") || "none";
+    return `Source uses ${left}; target uses ${right}.`;
+  }
+  if (type === "tag_mismatch") {
+    const left = issue.sourceTags?.join(", ") || "none";
+    const right = issue.targetTags?.join(", ") || "none";
     return `Source uses ${left}; target uses ${right}.`;
   }
   if (type === "identical_value") return `Source and target are both “${source}”.`;
@@ -376,6 +405,24 @@ export function analyzeLocales(sourceInput, targetInput, options = {}) {
       });
     }
 
+    const sourceTags = extractMarkup(pluralSourceValue);
+    const targetTags = extractMarkup(targetValue);
+    const tagMismatch = plural
+      ? targetTags.some((tag) => !sourceTags.includes(tag))
+      : !sameSet(sourceTags, targetTags);
+    if (tagMismatch) {
+      issues.push({
+        type: "tag_mismatch",
+        severity: severityFor("tag_mismatch"),
+        key,
+        title: issueTitle("tag_mismatch"),
+        source: sourceValue,
+        target: targetValue,
+        sourceTags,
+        targetTags
+      });
+    }
+
     if (looksUntranslated(sourceValue, targetValue)) {
       issues.push({
         type: "identical_value",
@@ -440,7 +487,11 @@ export function analyzeLocales(sourceInput, targetInput, options = {}) {
 
   for (const issue of issues) {
     if (issue.type === "missing_key") counts.missing += 1;
-    else if (issue.type === "placeholder_mismatch") counts.placeholders += 1;
+    else if (
+      issue.type === "placeholder_mismatch" ||
+      issue.type === "tag_mismatch"
+    )
+      counts.placeholders += 1;
     else if (issue.type === "empty_value") counts.empty += 1;
     else counts.other += 1;
 

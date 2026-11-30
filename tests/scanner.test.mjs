@@ -5,6 +5,7 @@ import {
   buildMarkdownReport,
   detectLocaleFromFilename,
   extractPlaceholders,
+  extractMarkup,
   flattenObject,
   parseLocale
 } from "../scanner.js";
@@ -137,6 +138,20 @@ test("uses target-language plural categories for plural keys", () => {
   const arabicResult = analyzeLocales(source, arabic, { targetLocale: "ar" });
   assert.equal(arabicResult.counts.missing, 0);
   assert.equal(arabicResult.counts.placeholders, 0);
+});
+
+test("detects missing and changed HTML markup", () => {
+  assert.deepEqual(
+    extractMarkup('Read <strong class="label">{{title}}</strong><br />'),
+    ["</strong>", "<br/>", "<strong>"]
+  );
+  const result = analyzeLocales(
+    { help: "Read <strong>{{title}}</strong>" },
+    { help: "Lire {{title}}" }
+  );
+  assert.equal(result.counts.placeholders, 1);
+  assert.equal(result.issues[0].type, "tag_mismatch");
+  assert.notEqual(result.grade, "Ready to ship");
 });
 
 test("markdown report includes privacy statement and issue keys", () => {
