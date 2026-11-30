@@ -894,6 +894,23 @@ textarea::placeholder {
   background: #14200f;
 }
 
+.interest-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.interest-section .button-secondary {
+  border-color: #426239;
+  color: #172a12;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.interest-section .button-secondary:hover {
+  border-color: #28431f;
+  background: rgba(255, 255, 255, 0.24);
+}
+
 .privacy-section .kicker {
   margin-top: 0;
 }
