@@ -102,6 +102,32 @@ test("extracts placeholders nested inside ICU branches", () => {
   );
 });
 
+test("respects ICU apostrophe quoting", () => {
+  assert.deepEqual(
+    extractPlaceholders("Use '{name}' literally, then {realName}."),
+    ["{realName}"]
+  );
+  assert.deepEqual(
+    extractPlaceholders("L'utilisateur {name} et It''s ready."),
+    ["{name}"]
+  );
+  assert.deepEqual(
+    extractPlaceholders(
+      "{count, plural, one {'# item for {name}'} other {# items for {name}}}"
+    ),
+    ["{count}", "{name}"]
+  );
+
+  const result = analyzeLocales(
+    { help: "Show '{name}' and then {realName}." },
+    { help: "Afficher {name} puis {realName}." }
+  );
+  assert.equal(
+    result.issues.filter((issue) => issue.type === "placeholder_mismatch").length,
+    1
+  );
+});
+
 test("detects key, placeholder, empty, extra, and identical issues", () => {
   const result = analyzeLocales(source, target);
   assert.ok(result.score < 100);

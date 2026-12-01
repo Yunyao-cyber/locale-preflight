@@ -173,7 +173,7 @@ function pluralCategoriesForLocale(locale) {
 }
 
 export function extractPlaceholders(value) {
-  let source = String(value ?? "");
+  let source = maskIcuQuotedText(String(value ?? ""));
   const placeholders = new Set();
 
   for (const match of source.matchAll(PLACEHOLDER_PATTERNS[0].pattern)) {
@@ -192,6 +192,48 @@ export function extractPlaceholders(value) {
   }
 
   return [...placeholders].sort();
+}
+
+function maskIcuQuotedText(value) {
+  let masked = "";
+  let index = 0;
+  while (index < value.length) {
+    if (value[index] !== "'") {
+      masked += value[index];
+      index += 1;
+      continue;
+    }
+
+    if (value[index + 1] === "'") {
+      masked += "''";
+      index += 2;
+      continue;
+    }
+
+    if (!/[{}#]/.test(value[index + 1] || "")) {
+      masked += value[index];
+      index += 1;
+      continue;
+    }
+
+    let closing = index + 1;
+    while (closing < value.length) {
+      if (value[closing] !== "'") {
+        closing += 1;
+        continue;
+      }
+      if (value[closing + 1] === "'") {
+        closing += 2;
+        continue;
+      }
+      break;
+    }
+
+    const end = closing < value.length ? closing : value.length - 1;
+    masked += " ".repeat(end - index + 1);
+    index = end + 1;
+  }
+  return masked;
 }
 
 export function extractMarkup(value) {

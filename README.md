@@ -92,7 +92,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Yunyao-cyber/locale-preflight@v0.4.12
+      - uses: Yunyao-cyber/locale-preflight@v0.4.13
         with:
           source: locales/en.json
           target: locales/fr.json,locales/de.json,locales/ja.json
@@ -111,7 +111,7 @@ node cli.mjs --source locales/en.json --target locales/fr.json,locales/de.json
 Run the release directly from GitHub without installing it from npm:
 
 ```bash
-npx --yes github:Yunyao-cyber/locale-preflight#v0.4.12 \
+npx --yes github:Yunyao-cyber/locale-preflight#v0.4.13 \
   --source locales/en.json \
   --target locales/fr.json,locales/de.json
 ```
