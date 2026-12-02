@@ -181,6 +181,67 @@ test("only flags high-confidence untranslated phrases", () => {
   assert.equal(untranslated[0].key, "phrase");
 });
 
+test("ignores technical literals and proper-name lists as untranslated", () => {
+  const result = analyzeLocales(
+    {
+      apiKey: "API key",
+      node: "Node.js",
+      ios: "iOS",
+      android: "Android",
+      protocol: "HTTP",
+      google: "Google AI Studio",
+      gameTitle: "Game Master",
+      examples: "Acolyte, criminal, ranger…",
+      actualCopy: "Save changes"
+    },
+    {
+      apiKey: "API key",
+      node: "Node.js",
+      ios: "iOS",
+      android: "Android",
+      protocol: "HTTP",
+      google: "Google AI Studio",
+      gameTitle: "Game Master",
+      examples: "Acolyte, criminal, ranger…",
+      actualCopy: "Save changes"
+    }
+  );
+
+  const untranslated = result.issues.filter(
+    (issue) => issue.type === "identical_value"
+  );
+  assert.equal(untranslated.length, 1);
+  assert.equal(untranslated[0].key, "actualCopy");
+});
+
+test("only reports strong length risk from short UI-sized source strings", () => {
+  const result = analyzeLocales(
+    {
+      short: "Open file",
+      modest: "Save changes",
+      exactlyThirty: "1234567890",
+      longBody: "This is a longer paragraph that can wrap normally.",
+      risky: "Reset timer"
+    },
+    {
+      short: "Abrir",
+      modest: "Guardar cambios",
+      exactlyThirty: "1234567890123",
+      longBody:
+        "Este es un párrafo considerablemente más largo que puede ocupar varias líneas sin romper un control compacto.",
+      risky: "Reiniciar el temporizador"
+    }
+  );
+
+  const longValues = result.issues.filter(
+    (issue) => issue.type === "long_value"
+  );
+  assert.equal(longValues.length, 1);
+  assert.equal(longValues[0].key, "risky");
+  assert.equal(longValues[0].lengthIncreasePercent, 127.3);
+  assert.equal(longValues[0].riskLevel, "high");
+});
+
 test("detects locale codes from common locale filenames", () => {
   assert.equal(detectLocaleFromFilename("locales/fr-FR.json"), "fr-FR");
   assert.equal(detectLocaleFromFilename("messages/pt_BR.json"), "pt-BR");
@@ -223,12 +284,13 @@ test("uses target-language plural categories for plural keys", () => {
   const partialResult = analyzeLocales(source, incompleteArabic, {
     targetLocale: "ar"
   });
-  assert.equal(
-    partialResult.issues.filter(
-      (issue) => issue.type === "missing_plural" && issue.severity === "warning"
-    ).length,
-    4
+  const groupedWarnings = partialResult.issues.filter(
+    (issue) => issue.type === "missing_plural" && issue.severity === "warning"
   );
+  assert.equal(groupedWarnings.length, 1);
+  assert.equal(groupedWarnings[0].occurrences, 4);
+  assert.equal(groupedWarnings[0].affectedKeys.length, 4);
+  assert.equal(partialResult.counts.missing, 4);
   assert.equal(
     partialResult.issues.filter(
       (issue) => issue.type === "missing_plural" && issue.severity === "error"

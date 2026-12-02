@@ -44,6 +44,54 @@ const ISSUE_CAPS = {
 };
 
 const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
+const LENGTH_RISK_RATIO = 0.3;
+const LENGTH_RISK_MIN_EXTRA_CHARS = 14;
+const LENGTH_RISK_MAX_SOURCE_LENGTH = 24;
+const TECHNICAL_LITERALS = new Set(
+  [
+    "API key",
+    "Node.js",
+    "iOS",
+    "Android",
+    "HTTP",
+    "HTTPS",
+    "URL",
+    "URI",
+    "JSON",
+    "YAML",
+    "XML",
+    "SQL",
+    "HTML",
+    "CSS",
+    "JavaScript",
+    "TypeScript",
+    "GitHub",
+    "GitLab",
+    "OAuth",
+    "JWT",
+    "SSH",
+    "CLI",
+    "SDK",
+    "GraphQL",
+    "REST",
+    "Linux",
+    "macOS",
+    "Windows",
+    "Docker",
+    "Kubernetes",
+    "npm",
+    "pnpm",
+    "Yarn",
+    "WebSocket",
+    "TCP",
+    "UDP",
+    "DNS",
+    "CDN",
+    "OpenAI",
+    "ChatGPT",
+    "Google AI Studio"
+  ].map((value) => value.toLowerCase())
+);
 
 function escapePathSegment(segment) {
   return String(segment).replace(/\\/g, "\\\\").replace(/\./g, "\\.");
@@ -375,16 +423,50 @@ function sameSet(left, right) {
   return left.length === right.length && left.every((value, index) => value === right[index]);
 }
 
+function containsCjk(value) {
+  return /[\u3400-\u9fff\uf900-\ufaff]/u.test(value);
+}
+
+function isTechnicalLiteral(value) {
+  const normalized = String(value).replace(/\s+/g, " ").trim();
+  if (!normalized) return false;
+  if (TECHNICAL_LITERALS.has(normalized.toLowerCase())) return true;
+  if (containsCjk(normalized)) return false;
+
+  return (
+    /^(?:https?:\/\/|mailto:)/i.test(normalized) ||
+    /^(?:[A-Za-z]:[\\/]|\/|~\/)/.test(normalized) ||
+    /^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(normalized) ||
+    /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$-]*)+(?:\/[\w.-]+)*$/.test(
+      normalized
+    ) ||
+    /^(?:--?[a-z][\w-]*|#[\da-f]{3,8})$/i.test(normalized)
+  );
+}
+
+function looksLikeProperNameOrList(value) {
+  if (containsCjk(value)) return false;
+  const words =
+    value.match(/\p{L}[\p{L}\p{M}\u2019'’-]*/gu) || [];
+  if (words.length >= 2) {
+    const titleLike = words.filter((word) => /^\p{Lu}/u.test(word)).length;
+    if (titleLike >= Math.ceil(words.length * 0.6)) return true;
+  }
+  return /[,，]/.test(value) && /(?:…|\.\.\.)$/.test(value);
+}
+
 function looksUntranslated(sourceValue, targetValue) {
   const source = String(sourceValue).trim();
   const target = String(targetValue).trim();
   if (!source || source !== target) return false;
+  if (isTechnicalLiteral(source)) return false;
   const plain = source
     .replace(/<[^>]+>/g, " ")
     .replace(/\{\{[\s\S]*?\}\}|\{[^{}]*\}/g, " ")
     .replace(/%(?:\([^)]+\))?\d*\$?[sdif]/g, " ");
   const words = plain.match(/\p{L}[\p{L}\p{M}\u2019'’-]*/gu) || [];
   if (words.length < 2) return false;
+  if (looksLikeProperNameOrList(plain)) return false;
   if (words.every((word) => word === word.toUpperCase())) return false;
   if (
     /\b(?:v(?:ersion)?\s*)?\d+(?:\.\d+){1,3}\b/i.test(plain) &&
@@ -398,8 +480,18 @@ function looksUntranslated(sourceValue, targetValue) {
 function suspiciousLength(sourceValue, targetValue) {
   const source = String(sourceValue).trim();
   const target = String(targetValue).trim();
-  if (source.length < 8 || target.length === 0) return false;
-  return target.length > Math.max(source.length * 1.8, source.length + 12);
+  const extraCharacters = target.length - source.length;
+  if (
+    source.length < 8 ||
+    source.length > LENGTH_RISK_MAX_SOURCE_LENGTH ||
+    extraCharacters < LENGTH_RISK_MIN_EXTRA_CHARS ||
+    target.length === 0
+  ) {
+    return null;
+  }
+  const increase = extraCharacters / source.length;
+  if (increase <= LENGTH_RISK_RATIO) return null;
+  return Math.round(increase * 1000) / 10;
 }
 
 function severityFor(type) {
@@ -419,9 +511,9 @@ function issueTitle(type) {
     extra_key: "Extra translation",
     empty_value: "Empty translation",
     placeholder_mismatch: "Placeholder mismatch",
-  tag_mismatch: "HTML tag mismatch",
+    tag_mismatch: "HTML tag mismatch",
     identical_value: "Value appears untranslated",
-    long_value: "Translation may be too long"
+    long_value: "High layout risk: translation is over 30% longer"
   }[type];
 }
 
@@ -443,9 +535,51 @@ function issueDetail(issue) {
   }
   if (type === "identical_value") return `Source and target are both “${source}”.`;
   if (type === "long_value") {
-    return `Target has ${target.length} characters versus ${source.length} in the source.`;
+    return `Target has ${target.length} characters versus ${source.length} in the source (+${issue.lengthIncreasePercent}%).`;
   }
   return "";
+}
+
+function groupOptionalPluralWarnings(issues) {
+  const warnings = issues.filter(
+    (issue) =>
+      issue.type === "missing_plural" && issue.severity === "warning"
+  );
+  if (warnings.length <= 1) return issues;
+
+  const affectedKeys = warnings.map((issue) => issue.key);
+  const categories = [
+    ...new Set(
+      affectedKeys
+        .map((key) => key.match(PLURAL_SUFFIX)?.[1])
+        .filter(Boolean)
+    )
+  ];
+  let inserted = false;
+
+  return issues.flatMap((issue) => {
+    if (issue.type !== "missing_plural" || issue.severity !== "warning") {
+      return [issue];
+    }
+    if (inserted) return [];
+    inserted = true;
+    return [
+      {
+        type: "missing_plural",
+        severity: "warning",
+        key: `${warnings.length} plural keys`,
+        title: "Missing optional plural forms",
+        source: "",
+        target: "",
+        affectedKeys,
+        categories,
+        occurrences: warnings.length,
+        detail:
+          `${warnings.length} plural keys are missing optional categories ` +
+          `(${categories.join(", ")}). Other forms may still fall back safely.`
+      }
+    ];
+  });
 }
 
 export function analyzeLocales(sourceInput, targetInput, options = {}) {
@@ -591,14 +725,17 @@ export function analyzeLocales(sourceInput, targetInput, options = {}) {
       });
     }
 
-    if (suspiciousLength(sourceValue, targetValue)) {
+    const lengthIncreasePercent = suspiciousLength(sourceValue, targetValue);
+    if (lengthIncreasePercent !== null) {
       issues.push({
         type: "long_value",
         severity: severityFor("long_value"),
         key,
         title: issueTitle("long_value"),
         source: sourceValue,
-        target: targetValue
+        target: targetValue,
+        lengthIncreasePercent,
+        riskLevel: "high"
       });
     }
   }
@@ -637,6 +774,11 @@ export function analyzeLocales(sourceInput, targetInput, options = {}) {
     }
   }
 
+  const rawIssueCount = issues.length;
+  const visibleIssues =
+    options.compactPluralWarnings === false
+      ? issues
+      : groupOptionalPluralWarnings(issues);
   const counts = {
     missing: 0,
     placeholders: 0,
@@ -646,15 +788,17 @@ export function analyzeLocales(sourceInput, targetInput, options = {}) {
   let score = 100;
   const deductions = {};
 
-  for (const issue of issues) {
+  for (const issue of visibleIssues) {
+    const occurrences = issue.occurrences || 1;
     if (issue.type === "missing_key" || issue.type === "missing_plural")
-      counts.missing += 1;
+      counts.missing += occurrences;
     else if (issue.type === "placeholder_mismatch")
-      counts.placeholders += 1;
-    else if (issue.type === "empty_value") counts.empty += 1;
-    else counts.other += 1;
+      counts.placeholders += occurrences;
+    else if (issue.type === "empty_value") counts.empty += occurrences;
+    else counts.other += occurrences;
 
-    deductions[issue.type] = (deductions[issue.type] || 0) + ISSUE_WEIGHTS[issue.type];
+    deductions[issue.type] =
+      (deductions[issue.type] || 0) + ISSUE_WEIGHTS[issue.type] * occurrences;
   }
 
   for (const [type, amount] of Object.entries(deductions)) {
@@ -662,7 +806,7 @@ export function analyzeLocales(sourceInput, targetInput, options = {}) {
   }
   score = Math.max(0, Math.min(100, score));
 
-  const hasErrors = issues.some((issue) => issue.severity === "error");
+  const hasErrors = visibleIssues.some((issue) => issue.severity === "error");
   const grade =
     hasErrors && score >= 75
       ? "Needs attention"
@@ -680,11 +824,11 @@ export function analyzeLocales(sourceInput, targetInput, options = {}) {
     score,
     grade,
     scoreMessage:
-      issues.length === 0
+      visibleIssues.length === 0
         ? "No supported localization issues were found. Run a final visual QA before release."
-        : `${issues.length} issue${issues.length === 1 ? "" : "s"} found. Review errors before release.`,
+        : `${visibleIssues.length} issue${visibleIssues.length === 1 ? "" : "s"} found. Review errors before release.`,
     counts,
-    issues: issues.map((issue) => ({
+    issues: visibleIssues.map((issue) => ({
       ...issue,
       detail: issue.detail || issueDetail(issue)
     })),
@@ -694,7 +838,8 @@ export function analyzeLocales(sourceInput, targetInput, options = {}) {
       coverage:
         sourceKeys.length === 0
           ? 100
-          : Math.round(((sourceKeys.length - counts.missing) / sourceKeys.length) * 1000) / 10
+          : Math.round(((sourceKeys.length - counts.missing) / sourceKeys.length) * 1000) / 10,
+      rawIssueCount
     }
   };
 }

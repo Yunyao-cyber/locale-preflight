@@ -129,6 +129,9 @@ function localizedIssueDetail(issue) {
     return "源文件包含这个键，但目标文件没有。";
   }
   if (issue.type === "missing_plural") {
+    if (issue.occurrences) {
+      return `有 ${issue.occurrences} 个翻译键缺少 ${issue.categories?.join("、") || "部分"} 复数类别，其他形式仍可能安全回退。`;
+    }
     return issue.severity === "error"
       ? "缺少该语言所需的兜底复数形式。"
       : "缺少该语言的一个复数类别，其他类别仍可能安全回退。";
@@ -143,7 +146,7 @@ function localizedIssueDetail(issue) {
     return `源文件和目标文件都是“${issue.source}”。`;
   }
   if (issue.type === "long_value") {
-    return `目标文案 ${String(issue.target).length} 个字符，源文案 ${String(issue.source).length} 个字符。`;
+    return `目标文案 ${String(issue.target).length} 个字符，源文案 ${String(issue.source).length} 个字符，增加 ${issue.lengthIncreasePercent}%，存在较高排版风险。`;
   }
   return issue.detail;
 }
